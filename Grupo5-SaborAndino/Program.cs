@@ -1,16 +1,31 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-//using Grupo5_SaborAndino.Data;
+using Grupo5_SaborAndino.Data;
+using System.Globalization;
+using Microsoft.AspNetCore.Localization;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 
-//builder.Services.AddDbContext<SaborAndinoContext>(options =>
-    //options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+builder.Services.AddDbContext<SaborAndinoContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 var app = builder.Build();
+
+var culturaPeru = new CultureInfo("es-PE");
+culturaPeru.NumberFormat.NumberDecimalSeparator = ".";
+culturaPeru.NumberFormat.NumberGroupSeparator = ",";
+culturaPeru.NumberFormat.CurrencyDecimalSeparator = ".";
+culturaPeru.NumberFormat.CurrencyGroupSeparator = ",";
+
+app.UseRequestLocalization(new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new RequestCulture(culturaPeru),
+    SupportedCultures = new List<CultureInfo> { culturaPeru },
+    SupportedUICultures = new List<CultureInfo> { culturaPeru }
+});
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
@@ -31,6 +46,5 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
-
 
 app.Run();
