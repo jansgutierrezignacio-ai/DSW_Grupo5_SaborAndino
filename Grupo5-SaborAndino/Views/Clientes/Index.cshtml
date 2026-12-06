@@ -1,0 +1,77 @@
+﻿@model IEnumerable<Grupo5_SaborAndino.Models.Cliente>
+
+@{
+    ViewData["Title"] = "Clientes";
+}
+
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center py-3">
+        <h4 class="mb-0"><i class="bi bi-people me-2"></i>Gestión de Clientes</h4>
+        <a asp-action="Crear" class="btn btn-light btn-sm fw-semibold">
+            <i class="bi bi-person-plus me-1"></i>Nuevo Cliente
+        </a>
+    </div>
+    <div class="card-body">
+        @if (TempData["Mensaje"] != null)
+        {
+            var tipo = TempData["TipoMensaje"] ?? "success";
+            <div class="alert alert-@tipo alert-dismissible fade show" role="alert">
+                @TempData["Mensaje"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+            </div>
+        }
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>Documento</th>
+                        <th>Nombres y Apellidos</th>
+                        <th>Teléfono</th>
+                        <th>Correo</th>
+                        <th>Estado</th>
+                        <th class="text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.IdCliente</td>
+                            <td>
+                                <span class="badge bg-secondary me-1">@item.TipoDocumento</span>
+                                @item.NumeroDocumento
+                            </td>
+                            <td class="fw-semibold">@item.Nombres @item.Apellidos</td>
+                            <td>@(string.IsNullOrWhiteSpace(item.Telefono) ? "-" : item.Telefono)</td>
+                            <td>@(string.IsNullOrWhiteSpace(item.Correo) ? "-" : item.Correo)</td>
+                            <td>
+                                @if (item.Estado)
+                                {
+                                    <span class="badge bg-success">Activo</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Inactivo</span>
+                                }
+                            </td>
+                            <td class="text-center">
+                                <a asp-action="Editar" asp-route-id="@item.IdCliente" class="btn btn-warning btn-sm me-1">
+                                    <i class="bi bi-pencil-square"></i> Editar
+                                </a>
+                                <form asp-action="Eliminar" asp-route-id="@item.IdCliente" method="post" class="d-inline"
+                                      onsubmit="return confirm('¿Está seguro de eliminar al cliente @item.Nombres @item.Apellidos?');">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-danger btn-sm">
+                                        <i class="bi bi-trash"></i> Eliminar
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
