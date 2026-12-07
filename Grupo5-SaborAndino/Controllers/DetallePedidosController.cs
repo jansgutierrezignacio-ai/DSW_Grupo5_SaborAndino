@@ -1,42 +1,31 @@
-﻿using Grupo5_SaborAndino.Data;
-using Grupo5_SaborAndino.Models;
+﻿using Grupo5_SaborAndino.Models;
+using Grupo5_SaborAndino.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.EntityFrameworkCore;
 
 namespace Grupo5_SaborAndino.Controllers
 {
     public class DetallePedidosController : Controller
     {
-        private readonly SaborAndinoContext _context;
+        private readonly IDetallePedidoService _service;
 
-        public DetallePedidosController(SaborAndinoContext context)
+        public DetallePedidosController(IDetallePedidoService service)
         {
-            _context = context;
+            _service = service;
         }
 
-        // GET: DetallePedidos
         public async Task<IActionResult> Index()
         {
-            var lista = await _context.DetallePedidos
-                .Include(d => d.IdPedidoNavigation)
-                    .ThenInclude(p => p.IdMesaNavigation)
-                .Include(d => d.IdPlatoNavigation)
-                .OrderByDescending(d => d.IdPedido)
-                .ThenBy(d => d.IdDetalle)
-                .ToListAsync();
-
+            var lista = await _service.ListarAsync();
             return View(lista);
         }
 
-        // GET: DetallePedidos/Crear
         public async Task<IActionResult> Crear()
         {
             await CargarListasAsync();
             return View(new DetallePedido { Cantidad = 1 });
         }
 
-        // POST: DetallePedidos/Crear
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Crear(DetallePedido detalle)
@@ -44,70 +33,44 @@ namespace Grupo5_SaborAndino.Controllers
             ModelState.Remove("IdPedidoNavigation");
             ModelState.Remove("IdPlatoNavigation");
 
-            if (detalle.Cantidad <= 0)
-            {
-                ModelState.AddModelError("Cantidad", "La cantidad debe ser mayor a 0.");
-            }
-
-            if (detalle.PrecioUnitario <= 0)
-            {
-                ModelState.AddModelError("PrecioUnitario", "El precio unitario debe ser mayor a 0.");
-            }
-
             if (!ModelState.IsValid)
             {
                 await CargarListasAsync(detalle.IdPedido, detalle.IdPlato);
                 return View(detalle);
             }
 
-            // No asignamos Subtotal porque SQL Server lo calcula automáticamente
-            detalle.Subtotal = null;
-
-            _context.DetallePedidos.Add(detalle);
-            await _context.SaveChangesAsync();
-
-            await ActualizarTotalPedidoAsync(detalle.IdPedido);
+            var resultado = await _service.CrearAsync(detalle);
+            if (!resultado.Exito)
+            {
+                ModelState.AddModelError(resultado.Campo ?? string.Empty, resultado.Error!);
+                await CargarListasAsync(detalle.IdPedido, detalle.IdPlato);
+                return View(detalle);
+            }
 
             TempData["Mensaje"] = "Detalle de pedido registrado correctamente.";
             TempData["TipoMensaje"] = "success";
             return RedirectToAction(nameof(Index));
         }
 
-        // GET: DetallePedidos/Editar/5
         public async Task<IActionResult> Editar(int id)
         {
-            var detalle = await _context.DetallePedidos.FindAsync(id);
+            var detalle = await _service.ObtenerPorIdAsync(id);
             if (detalle == null)
-            {
                 return NotFound();
-            }
 
             await CargarListasAsync(detalle.IdPedido, detalle.IdPlato);
             return View(detalle);
         }
 
-        // POST: DetallePedidos/Editar/5
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Editar(int id, DetallePedido detalle)
         {
             if (id != detalle.IdDetalle)
-            {
                 return BadRequest();
-            }
 
             ModelState.Remove("IdPedidoNavigation");
             ModelState.Remove("IdPlatoNavigation");
-
-            if (detalle.Cantidad <= 0)
-            {
-                ModelState.AddModelError("Cantidad", "La cantidad debe ser mayor a 0.");
-            }
-
-            if (detalle.PrecioUnitario <= 0)
-            {
-                ModelState.AddModelError("PrecioUnitario", "El precio unitario debe ser mayor a 0.");
-            }
 
             if (!ModelState.IsValid)
             {
@@ -115,25 +78,12 @@ namespace Grupo5_SaborAndino.Controllers
                 return View(detalle);
             }
 
-            var detalleDb = await _context.DetallePedidos.FindAsync(id);
-            if (detalleDb == null)
+            var resultado = await _service.ActualizarAsync(detalle);
+            if (!resultado.Exito)
             {
-                return NotFound();
-            }
-
-            int pedidoAnteriorId = detalleDb.IdPedido;
-
-            detalleDb.IdPedido = detalle.IdPedido;
-            detalleDb.IdPlato = detalle.IdPlato;
-            detalleDb.Cantidad = detalle.Cantidad;
-            detalleDb.PrecioUnitario = detalle.PrecioUnitario;
-
-            await _context.SaveChangesAsync();
-
-            await ActualizarTotalPedidoAsync(detalleDb.IdPedido);
-            if (pedidoAnteriorId != detalleDb.IdPedido)
-            {
-                await ActualizarTotalPedidoAsync(pedidoAnteriorId);
+                ModelState.AddModelError(resultado.Campo ?? string.Empty, resultado.Error!);
+                await CargarListasAsync(detalle.IdPedido, detalle.IdPlato);
+                return View(detalle);
             }
 
             TempData["Mensaje"] = "Detalle de pedido actualizado correctamente.";
@@ -141,63 +91,25 @@ namespace Grupo5_SaborAndino.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // POST: DetallePedidos/Eliminar/5
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Eliminar(int id)
         {
-            var detalle = await _context.DetallePedidos.FindAsync(id);
-            if (detalle == null)
-            {
-                return NotFound();
-            }
-
-            int idPedido = detalle.IdPedido;
-
-            _context.DetallePedidos.Remove(detalle);
-            await _context.SaveChangesAsync();
-
-            await ActualizarTotalPedidoAsync(idPedido);
-
-            TempData["Mensaje"] = "Detalle eliminado correctamente.";
-            TempData["TipoMensaje"] = "success";
+            var resultado = await _service.EliminarAsync(id);
+            TempData["Mensaje"] = resultado.Mensaje;
+            TempData["TipoMensaje"] = resultado.Tipo;
             return RedirectToAction(nameof(Index));
         }
 
-        private async Task CargarListasAsync(int? pedidoSeleccionado = null, int? platoSeleccionado = null)
+        private async Task CargarListasAsync(int? idPedido = null, int? idPlato = null)
         {
-            var pedidos = await _context.Pedidos
-                .Include(p => p.IdMesaNavigation)
-                .OrderByDescending(p => p.IdPedido)
-                .Select(p => new
-                {
-                    p.IdPedido,
-                    Texto = $"Pedido #{p.IdPedido} - Mesa {p.IdMesaNavigation.NumeroMesa} ({p.EstadoPedido})"
-                })
-                .ToListAsync();
+            var pedidos = await _service.ListarPedidosAsync();
+            var platos = await _service.ListarPlatosAsync();
 
-            var platos = await _context.Platos
-                .Where(p => p.Estado)
-                .OrderBy(p => p.NombrePlato)
-                .ToListAsync();
-
-            ViewBag.Pedidos = new SelectList(pedidos, "IdPedido", "Texto", pedidoSeleccionado);
-            ViewBag.Platos = new SelectList(platos, "IdPlato", "NombrePlato", platoSeleccionado);
-            ViewBag.PreciosPlatos = platos.ToDictionary(p => p.IdPlato, p => p.Precio);
-        }
-
-        private async Task ActualizarTotalPedidoAsync(int idPedido)
-        {
-            var pedido = await _context.Pedidos.FindAsync(idPedido);
-            if (pedido != null)
-            {
-                var nuevoTotal = await _context.DetallePedidos
-                    .Where(d => d.IdPedido == idPedido)
-                    .SumAsync(d => (decimal?)(d.Cantidad * d.PrecioUnitario)) ?? 0m;
-
-                pedido.Total = nuevoTotal;
-                await _context.SaveChangesAsync();
-            }
+            ViewBag.IdPedido = new SelectList(pedidos, "IdPedido", "IdPedido", idPedido);
+            ViewBag.IdPlato = new SelectList(platos, "IdPlato", "NombrePlato", idPlato);
+            ViewBag.Pedidos = ViewBag.IdPedido;
+            ViewBag.Platos = ViewBag.IdPlato;
         }
     }
 }
