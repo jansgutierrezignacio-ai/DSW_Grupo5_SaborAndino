@@ -1,8 +1,136 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Página Principal";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<!-- Banner Principal del Restaurante -->
+<div class="p-4 p-md-5 mb-4 rounded-3 text-white position-relative overflow-hidden"
+     style="background: linear-gradient(rgba(15, 23, 42, 0.72), rgba(15, 23, 42, 0.72)), url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1400&q=80') center/cover no-repeat;">
+    <div class="col-lg-8 py-3">
+        <span class="badge bg-warning text-dark mb-2">Restaurante &amp; Gestión Integral</span>
+        <h1 class="display-5 fw-bold">Sabor Andino</h1>
+        <p class="lead mb-4">
+            Administra tu carta, mesas, pedidos, clientes y usuarios desde un solo panel con la calidez de nuestra cocina.
+        </p>
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-controller="Pedidos" asp-action="Index" class="btn btn-primary btn-lg">Ver Pedidos</a>
+            <a asp-controller="Platos" asp-action="Index" class="btn btn-outline-light btn-lg">Explorar Platos</a>
+            <a asp-controller="Account" asp-action="Login" class="btn btn-warning btn-lg text-dark fw-semibold">Login</a>
+        </div>
+    </div>
+</div>
+
+<!-- Galería Visual del Restaurante -->
+<div class="mb-5">
+    <h3 class="mb-3">Nuestro Ambiente y Especialidades</h3>
+    <div class="row g-3">
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm border-0">
+                <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=800&q=80"
+                     class="card-img-top" style="height: 200px; object-fit: cover;" alt="Salón del restaurante">
+                <div class="card-body">
+                    <h5 class="card-title">Atención en Salón</h5>
+                    <p class="card-text text-muted small">Control de mesas disponibles, ocupadas y reservas en tiempo real.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm border-0">
+                <img src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80"
+                     class="card-img-top" style="height: 200px; object-fit: cover;" alt="Platos principales">
+                <div class="card-body">
+                    <h5 class="card-title">Carta y Categorías</h5>
+                    <p class="card-text text-muted small">Organiza tus platos por categoría, precios y disponibilidad.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm border-0">
+                <img src="https://images.unsplash.com/photo-1552566626-52f8b828add9?auto=format&fit=crop&w=800&q=80"
+                     class="card-img-top" style="height: 200px; object-fit: cover;" alt="Servicio y comandas">
+                <div class="card-body">
+                    <h5 class="card-title">Comandas y Detalle</h5>
+                    <p class="card-text text-muted small">Registra pedidos, detalle de consumo, clientes y accesos.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Accesos a Todos los Modelos -->
+<div>
+    <h3 class="mb-3">Módulos del Sistema</h3>
+    <div class="row g-3">
+        <div class="col-sm-6 col-lg-3">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Categorías</h5>
+                    <p class="card-text text-muted small">Gestión de tipos de platos y bebidas.</p>
+                    <a asp-controller="Categorias" asp-action="Index" class="btn btn-outline-primary btn-sm">Ir a Categorías</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Platos</h5>
+                    <p class="card-text text-muted small">Catálogo de platos del menú.</p>
+                    <a asp-controller="Platos" asp-action="Index" class="btn btn-outline-primary btn-sm">Ir a Platos</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Mesas</h5>
+                    <p class="card-text text-muted small">Distribución y estado de mesas.</p>
+                    <a asp-controller="Mesas" asp-action="Index" class="btn btn-outline-primary btn-sm">Ir a Mesas</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Pedidos</h5>
+                    <p class="card-text text-muted small">Órdenes registradas por mesa y cliente.</p>
+                    <a asp-controller="Pedidos" asp-action="Index" class="btn btn-outline-primary btn-sm">Ir a Pedidos</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Detalle Pedidos</h5>
+                    <p class="card-text text-muted small">Cantidades, precios y subtotales por pedido.</p>
+                    <a asp-controller="DetallePedidos" asp-action="Index" class="btn btn-outline-primary btn-sm">Ir a Detalle</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Clientes</h5>
+                    <p class="card-text text-muted small">Registro y datos de clientes.</p>
+                    <a asp-controller="Clientes" asp-action="Index" class="btn btn-outline-primary btn-sm">Ir a Clientes</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Usuarios</h5>
+                    <p class="card-text text-muted small">Cuentas del personal del sistema.</p>
+                    <a asp-controller="Usuarios" asp-action="Index" class="btn btn-outline-primary btn-sm">Ir a Usuarios</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Roles</h5>
+                    <p class="card-text text-muted small">Permisos y perfiles de usuario.</p>
+                    <a asp-controller="Roles" asp-action="Index" class="btn btn-outline-primary btn-sm">Ir a Roles</a>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
