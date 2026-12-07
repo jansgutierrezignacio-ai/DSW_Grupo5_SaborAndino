@@ -110,6 +110,7 @@ namespace Grupo5_SaborAndino.Controllers
             ViewBag.IdPlato = new SelectList(platos, "IdPlato", "NombrePlato", idPlato);
             ViewBag.Pedidos = ViewBag.IdPedido;
             ViewBag.Platos = ViewBag.IdPlato;
+            ViewBag.PreciosPlatos = platos.ToDictionary(p => p.IdPlato, p => p.Precio);
         }
     }
 }
