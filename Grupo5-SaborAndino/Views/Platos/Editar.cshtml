@@ -1,0 +1,10 @@
+﻿@model Plato
+@{
+    ViewData["Title"] = "Editar plato";
+}
+
+<h2>Editar plato</h2>
+<form asp-action="Editar" method="post" class="col-md-6">
+    <input type="hidden" asp-for="IdPlato" />
+    <partial name="_Formulario" />
+</form>

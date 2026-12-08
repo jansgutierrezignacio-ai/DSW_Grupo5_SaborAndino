@@ -6,6 +6,8 @@ using Grupo5_SaborAndino.Services;
 using System.Globalization;
 using Microsoft.AspNetCore.Localization;
 
+
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
@@ -19,6 +21,8 @@ builder.Services.AddScoped<IClienteRepository, ClienteRepository>();
 builder.Services.AddScoped<IClienteService, ClienteService>();
 builder.Services.AddScoped<IDetallePedidoRepository, DetallePedidoRepository>();
 builder.Services.AddScoped<IDetallePedidoService, DetallePedidoService>();
+builder.Services.AddScoped<IPlatoRepository, PlatoRepository>();
+builder.Services.AddScoped<IPlatoService, PlatoService>();
 
 var app = builder.Build();
 

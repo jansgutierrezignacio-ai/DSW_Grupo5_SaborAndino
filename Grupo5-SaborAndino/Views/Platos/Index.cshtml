@@ -1,0 +1,37 @@
+﻿@model List<Plato>
+@{
+    ViewData["Title"] = "Platos";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Platos</h2>
+    <a asp-action="Crear" class="btn btn-primary">Nuevo plato</a>
+</div>
+@if (TempData["Mensaje"] != null)
+{
+    <div class="alert alert-info">@TempData["Mensaje"]</div>
+}
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead><tr><th>Nombre</th><th>Categoría</th><th>Precio</th><th>Stock</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <tbody>
+            @foreach (var p in Model)
+            {
+                <tr>
+                    <td>@p.NombrePlato<div class="small text-muted">@p.Descripcion</div></td>
+                    <td>@p.IdCategoriaNavigation.NombreCategoria</td>
+                    <td>S/ @p.Precio.ToString("0.00")</td>
+                    <td>@p.Stock</td>
+                    <td>@(p.Estado ? "Activo" : "Inactivo")</td>
+                    <td class="text-nowrap">
+                        <a asp-action="Editar" asp-route-id="@p.IdPlato" class="btn btn-sm btn-outline-primary">Editar</a>
+                        <form asp-action="Eliminar" asp-route-id="@p.IdPlato" method="post" class="d-inline"
+                              onsubmit="return confirm('¿Eliminar este plato?');">
+                            <button class="btn btn-sm btn-outline-danger">Eliminar</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

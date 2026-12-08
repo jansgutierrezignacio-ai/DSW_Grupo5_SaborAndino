@@ -1,0 +1,16 @@
+﻿@model Plato
+
+<div asp-validation-summary="All" class="text-danger"></div>
+<div class="mb-3"><label class="form-label">Nombre</label><input asp-for="NombrePlato" class="form-control" maxlength="120" /></div>
+<div class="mb-3"><label class="form-label">Descripción</label><textarea asp-for="Descripcion" class="form-control" maxlength="250"></textarea></div>
+<div class="mb-3"><label class="form-label">Precio (S/)</label><input asp-for="Precio" class="form-control" /></div>
+<div class="mb-3"><label class="form-label">Stock</label><input asp-for="Stock" class="form-control" /></div>
+<div class="mb-3">
+    <label class="form-label">Categoría</label>
+    <select asp-for="IdCategoria" asp-items="ViewBag.Categorias" class="form-select">
+        <option value="0">Seleccione</option>
+    </select>
+</div>
+<div class="form-check mb-3"><input asp-for="Estado" class="form-check-input" /><label class="form-check-label" asp-for="Estado">Activo</label></div>
+<button type="submit" class="btn btn-primary">Guardar</button>
+<a asp-action="Index" class="btn btn-secondary">Volver</a>
