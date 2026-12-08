@@ -32,13 +32,6 @@ public partial class SaborAndinoContext : DbContext
 
     public virtual DbSet<Usuario> Usuarios { get; set; }
 
-    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-{
-    if (!optionsBuilder.IsConfigured)
-    {
-        optionsBuilder.UseSqlServer("Server=KAZ\\SQLKAZ;Database=bd_saborAndino;Trusted_Connection=True;TrustServerCertificate=True;");
-    }
-}
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Categorium>(entity =>
