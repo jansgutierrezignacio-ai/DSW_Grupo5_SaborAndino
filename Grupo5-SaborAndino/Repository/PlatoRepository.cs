@@ -10,7 +10,9 @@ namespace Grupo5_SaborAndino.Repository
         public PlatoRepository(SaborAndinoContext context) => _context = context;
 
         public Task<List<Plato>> ListarAsync() =>
-            _context.Platos.Include(p => p.IdCategoriaNavigation).OrderBy(p => p.IdPlato).ToListAsync();
+           _context.Platos.Include(p => p.IdCategoriaNavigation)
+    .OrderBy(p => p.IdCategoriaNavigation.NombreCategoria)
+    .ThenBy(p => p.NombrePlato).ToListAsync();
 
         public async Task<Plato?> ObtenerPorIdAsync(int id) => await _context.Platos.FindAsync(id);
 

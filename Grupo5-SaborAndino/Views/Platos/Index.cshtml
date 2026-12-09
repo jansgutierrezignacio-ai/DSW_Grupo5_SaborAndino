@@ -11,27 +11,36 @@
 {
     <div class="alert alert-info">@TempData["Mensaje"]</div>
 }
-<div class="table-responsive">
-    <table class="table table-striped align-middle">
-        <thead><tr><th>Nombre</th><th>Categoría</th><th>Precio</th><th>Stock</th><th>Estado</th><th>Acciones</th></tr></thead>
-        <tbody>
-            @foreach (var p in Model)
-            {
-                <tr>
-                    <td>@p.NombrePlato<div class="small text-muted">@p.Descripcion</div></td>
-                    <td>@p.IdCategoriaNavigation.NombreCategoria</td>
-                    <td>S/ @p.Precio.ToString("0.00")</td>
-                    <td>@p.Stock</td>
-                    <td>@(p.Estado ? "Activo" : "Inactivo")</td>
-                    <td class="text-nowrap">
-                        <a asp-action="Editar" asp-route-id="@p.IdPlato" class="btn btn-sm btn-outline-primary">Editar</a>
-                        <form asp-action="Eliminar" asp-route-id="@p.IdPlato" method="post" class="d-inline"
-                              onsubmit="return confirm('¿Eliminar este plato?');">
-                            <button class="btn btn-sm btn-outline-danger">Eliminar</button>
-                        </form>
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
+<form asp-action="Index" method="get" class="d-flex gap-2 mb-3">
+    <input type="text" name="buscar" value="@ViewBag.Buscar" class="form-control" placeholder="Buscar plato por nombre" />
+    <button type="submit" class="btn btn-primary">Buscar</button>
+    <a asp-action="Index" class="btn btn-secondary">Limpiar</a>
+</form>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-warning">No se encontraron platos.</div>
+}
+<div class="row row-cols-1 row-cols-md-3 g-4">
+    @foreach (var p in Model)
+    {
+        <div class="col">
+            <div class="card h-100">
+                @if (p.ImagenUrl != null)
+                {
+                    <img src="@p.ImagenUrl" class="card-img-top" alt="@p.NombrePlato" style="height:200px;object-fit:cover" />
+                }
+                <div class="card-body">
+                    <span class="badge bg-secondary">@p.IdCategoriaNavigation.NombreCategoria</span>
+                    <h5 class="card-title mt-2">@p.NombrePlato</h5>
+                    <p>@p.Descripcion</p>
+                    <p><strong>S/ @p.Precio.ToString("0.00")</strong> · Stock: @p.Stock · @(p.Estado ? "Activo" : "Inactivo")</p>
+                    <a asp-action="Editar" asp-route-id="@p.IdPlato" class="btn btn-sm btn-outline-primary">Editar</a>
+                    <form asp-action="Eliminar" asp-route-id="@p.IdPlato" method="post" class="d-inline" onsubmit="return confirm('¿Eliminar este plato?');">
+                        <button class="btn btn-sm btn-outline-danger">Eliminar</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
 </div>

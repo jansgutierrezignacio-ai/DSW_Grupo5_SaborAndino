@@ -1,0 +1,18 @@
+﻿@model RegistroViewModel
+@{
+    ViewData["Title"] = "Registrarse";
+}
+
+<div class="col-md-5 mx-auto">
+    <h2>Registrarse</h2>
+    <form asp-action="Registro" method="post">
+        <div asp-validation-summary="All" class="text-danger"></div>
+        <div class="mb-3"><label class="form-label">Nombres</label><input asp-for="Nombres" class="form-control" /></div>
+        <div class="mb-3"><label class="form-label">Apellidos</label><input asp-for="Apellidos" class="form-control" /></div>
+        <div class="mb-3"><label class="form-label">Correo</label><input asp-for="Correo" class="form-control" /></div>
+        <div class="mb-3"><label class="form-label">Teléfono</label><input asp-for="Telefono" class="form-control" /></div>
+        <div class="mb-3"><label class="form-label">Contraseña</label><input asp-for="Clave" class="form-control" /></div>
+        <div class="mb-3"><label class="form-label">Confirmar contraseña</label><input asp-for="ConfirmarClave" class="form-control" /></div>
+        <button type="submit" class="btn btn-primary w-100">Crear cuenta</button>
+    </form>
+</div>

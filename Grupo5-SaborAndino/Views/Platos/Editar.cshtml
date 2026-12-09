@@ -4,7 +4,7 @@
 }
 
 <h2>Editar plato</h2>
-<form asp-action="Editar" method="post" class="col-md-6">
+<form asp-action="Editar" method="post" enctype="multipart/form-data" class="col-md-6">
     <input type="hidden" asp-for="IdPlato" />
     <partial name="_Formulario" />
 </form>
