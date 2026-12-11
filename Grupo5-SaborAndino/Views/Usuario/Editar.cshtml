@@ -1,0 +1,87 @@
+@model Grupo5_SaborAndino.Models.Usuario
+
+@{
+    ViewData["Title"] = "Editar Usuario";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-7">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-warning text-dark py-3">
+                <h4 class="mb-0">Editar Usuario</h4>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="Editar" method="post">
+                    <input type="hidden" asp-for="IdUsuario" />
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="Nombres" class="form-label fw-semibold">Nombres</label>
+                            <input asp-for="Nombres" class="form-control" maxlength="80" required
+                                   data-val-required="Ingrese los nombres." />
+                            <span asp-validation-for="Nombres" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Apellidos" class="form-label fw-semibold">Apellidos</label>
+                            <input asp-for="Apellidos" class="form-control" maxlength="80" required
+                                   data-val-required="Ingrese los apellidos." />
+                            <span asp-validation-for="Apellidos" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-7">
+                            <label asp-for="Correo" class="form-label fw-semibold">Correo</label>
+                            <input asp-for="Correo" type="email" class="form-control" maxlength="100" required
+                                   data-val-required="Ingrese el correo." />
+                            <span asp-validation-for="Correo" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-5">
+                            <label asp-for="Telefono" class="form-label fw-semibold">Teléfono</label>
+                            <input asp-for="Telefono" class="form-control" maxlength="15" />
+                            <span asp-validation-for="Telefono" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="Clave" class="form-label fw-semibold">Nueva Clave</label>
+                            @* Campo opcional: sin asp-for para no generar validación de requerido *@
+                            <input type="password" id="Clave" name="Clave" class="form-control" minlength="6" maxlength="255"
+                                   placeholder="Dejar en blanco para mantener la actual" autocomplete="new-password" />
+                            <span asp-validation-for="Clave" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="IdRol" class="form-label fw-semibold">Rol</label>
+                            <select asp-for="IdRol" asp-items="ViewBag.Roles" class="form-select" required
+                                    data-val-required="Seleccione un rol.">
+                                <option value="">Seleccione un rol</option>
+                            </select>
+                            <span asp-validation-for="IdRol" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Fecha de Registro</label>
+                        <input type="text" class="form-control" value="@Model.FechaRegistro.ToString("dd/MM/yyyy HH:mm")" readonly disabled />
+                    </div>
+
+                    <div class="form-check form-switch mb-4">
+                        <input asp-for="Estado" class="form-check-input" />
+                        <label asp-for="Estado" class="form-check-label">Usuario Activo</label>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="Index" class="btn btn-outline-secondary">Volver</a>
+                        <button type="submit" class="btn btn-warning px-4">Actualizar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

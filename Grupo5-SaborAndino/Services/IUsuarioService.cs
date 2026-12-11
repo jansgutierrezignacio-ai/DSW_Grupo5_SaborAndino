@@ -4,11 +4,12 @@ namespace Grupo5_SaborAndino.Services
 {
     public interface IUsuarioService
     {
-        Task<List<Usuario>> ObtenerTodosAsync();
+        Task<List<Usuario>> ListarAsync();
+        Task<List<Usuario>> FiltrarAsync(string? buscar, int? idRol);
         Task<Usuario?> ObtenerPorIdAsync(int id);
-        Task<bool> CrearAsync(Usuario usuario);
-        Task<bool> ActualizarAsync(int id, Usuario usuario);
-        Task<bool> EliminarAsync(int id);
-        Task<List<Rol>> ObtenerRolesAsync();
+        Task<(bool Exito, string? Error, string? Campo)> CrearAsync(Usuario usuario);
+        Task<(bool Exito, string? Error, string? Campo)> ActualizarAsync(Usuario usuario);
+        Task<(bool Exito, string Mensaje, string Tipo)> EliminarAsync(int id);
+        Task<List<Rol>> ListarRolesActivosAsync();
     }
 }

@@ -1,163 +1,148 @@
-﻿using Microsoft.AspNetCore.Mvc;
-
-using System.Security.Claims;
+﻿using System.Security.Claims;
 using Grupo5_SaborAndino.Models;
-using Grupo5_SaborAndino.Repository;
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authentication.Cookies;
+using Grupo5_SaborAndino.Services;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
-public class UsuarioController : Controller
+namespace Grupo5_SaborAndino.Controllers
 {
-    private readonly IUsuarioRepository _usuarioRepository;
-
-    public UsuarioController(IUsuarioRepository usuarioRepository)
+    public class UsuarioController : Controller
     {
-        _usuarioRepository = usuarioRepository;
-    }
+        private readonly IUsuarioService _service;
 
-    // GET: /Usuario
-    public async Task<IActionResult> Index()
-    {
-        var usuarios = await _usuarioRepository.ListarAsync();
-        return View(usuarios);
-    }
+        public UsuarioController(IUsuarioService service)
+        {
+            _service = service;
+        }
 
-    // GET: /Usuario/Crear
-    public async Task<IActionResult> Crear()
-    {
-        await CargarRolesAsync();
-        return View(new Usuario { Estado = true, FechaRegistro = DateTime.Now });
-    }
+        // GET: /Usuario?buscar=texto&idRol=1
+        public async Task<IActionResult> Index(string? buscar, int? idRol)
+        {
+            var lista = await _service.FiltrarAsync(buscar, idRol);
 
-    // POST: /Usuario/Crear
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Crear(Usuario usuario)
-    {
-        ModelState.Remove(nameof(Usuario.IdRolNavigation));
-        ModelState.Remove(nameof(Usuario.Pedidos));
+            ViewBag.Buscar = buscar;
+            ViewBag.IdRolFiltro = idRol;
+            await CargarRolesAsync(idRol);
 
-        if (!ModelState.IsValid)
+            return View(lista);
+        }
+
+        // GET: /Usuario/Crear
+        public async Task<IActionResult> Crear()
         {
             await CargarRolesAsync();
+            return View(new Usuario { Estado = true, FechaRegistro = DateTime.Now });
+        }
+
+        // POST: /Usuario/Crear
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Crear(Usuario usuario)
+        {
+            LimpiarNavegaciones();
+            ModelState.Remove(nameof(Usuario.FechaRegistro));
+
+            if (!ModelState.IsValid)
+            {
+                await CargarRolesAsync(usuario.IdRol);
+                return View(usuario);
+            }
+
+            var resultado = await _service.CrearAsync(usuario);
+            if (!resultado.Exito)
+            {
+                ModelState.AddModelError(resultado.Campo ?? string.Empty, resultado.Error!);
+                await CargarRolesAsync(usuario.IdRol);
+                return View(usuario);
+            }
+
+            TempData["Mensaje"] = "Usuario registrado correctamente.";
+            TempData["TipoMensaje"] = "success";
+            return RedirectToAction(nameof(Index));
+        }
+
+        // GET: /Usuario/Editar/5
+        public async Task<IActionResult> Editar(int id)
+        {
+            var usuario = await _service.ObtenerPorIdAsync(id);
+            if (usuario == null)
+                return NotFound();
+
+            // No se envía la clave actual a la vista.
+            usuario.Clave = string.Empty;
+
+            await CargarRolesAsync(usuario.IdRol);
             return View(usuario);
         }
 
-        var creado = await _usuarioRepository.RegistrarAsync(usuario);
-        if (!creado)
+        // POST: /Usuario/Editar/5
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Editar(int id, Usuario usuario)
         {
-            ModelState.AddModelError(string.Empty, "No se pudo registrar el usuario.");
-            await CargarRolesAsync();
+            if (id != usuario.IdUsuario)
+                return BadRequest();
+
+            LimpiarNavegaciones();
+            ModelState.Remove(nameof(Usuario.FechaRegistro));
+            // La clave es opcional al editar: si se deja vacía se conserva la actual.
+            ModelState.Remove(nameof(Usuario.Clave));
+
+            if (!ModelState.IsValid)
+                return await VolverAEditarAsync(usuario);
+
+            var resultado = await _service.ActualizarAsync(usuario);
+            if (!resultado.Exito)
+            {
+                ModelState.AddModelError(resultado.Campo ?? string.Empty, resultado.Error!);
+                return await VolverAEditarAsync(usuario);
+            }
+
+            TempData["Mensaje"] = "Usuario actualizado correctamente.";
+            TempData["TipoMensaje"] = "success";
+            return RedirectToAction(nameof(Index));
+        }
+
+        // POST: /Usuario/Eliminar/5
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Eliminar(int id)
+        {
+            var idActual = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (idActual != null && idActual == id.ToString())
+            {
+                TempData["Mensaje"] = "No puedes eliminar el usuario con el que has iniciado sesión.";
+                TempData["TipoMensaje"] = "warning";
+                return RedirectToAction(nameof(Index));
+            }
+
+            var resultado = await _service.EliminarAsync(id);
+            TempData["Mensaje"] = resultado.Mensaje;
+            TempData["TipoMensaje"] = resultado.Tipo;
+            return RedirectToAction(nameof(Index));
+        }
+
+        private async Task<IActionResult> VolverAEditarAsync(Usuario usuario)
+        {
+            var existente = await _service.ObtenerPorIdAsync(usuario.IdUsuario);
+            if (existente != null)
+                usuario.FechaRegistro = existente.FechaRegistro;
+
+            usuario.Clave = string.Empty;
+            await CargarRolesAsync(usuario.IdRol);
             return View(usuario);
         }
 
-        TempData["Mensaje"] = "Usuario registrado correctamente.";
-        return RedirectToAction(nameof(Index));
-    }
-
-    // GET: /Usuario/Editar/5
-    public async Task<IActionResult> Editar(int id)
-    {
-        var usuario = await _usuarioRepository.BuscarPorIdAsync(id);
-        if (usuario == null) return NotFound();
-
-        await CargarRolesAsync();
-        return View(usuario);
-    }
-
-    // POST: /Usuario/Editar/5
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Editar(int id, Usuario usuario)
-    {
-        ModelState.Remove(nameof(Usuario.IdRolNavigation));
-        ModelState.Remove(nameof(Usuario.Pedidos));
-
-        if (!ModelState.IsValid)
+        private void LimpiarNavegaciones()
         {
-            await CargarRolesAsync();
-            return View(usuario);
+            ModelState.Remove(nameof(Usuario.IdRolNavigation));
+            ModelState.Remove(nameof(Usuario.Pedidos));
         }
 
-        var actualizado = await _usuarioRepository.EditarAsync(id, usuario);
-        if (!actualizado)
+        private async Task CargarRolesAsync(int? idRolSeleccionado = null)
         {
-            ModelState.AddModelError(string.Empty, "No se pudo actualizar el usuario.");
-            await CargarRolesAsync();
-            return View(usuario);
+            var roles = await _service.ListarRolesActivosAsync();
+            ViewBag.Roles = new SelectList(roles, nameof(Rol.IdRol), nameof(Rol.NombreRol), idRolSeleccionado);
         }
-
-        TempData["Mensaje"] = "Usuario actualizado correctamente.";
-        return RedirectToAction(nameof(Index));
-    }
-
-    // POST: /Usuario/Eliminar/5
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Eliminar(int id)
-    {
-        var eliminado = await _usuarioRepository.BorrarAsync(id);
-        TempData["Mensaje"] = eliminado
-            ? "Usuario eliminado correctamente."
-            : "No se pudo eliminar el usuario.";
-
-        return RedirectToAction(nameof(Index));
-    }
-
-    // GET: /Usuario/Login
-    [HttpGet]
-    public IActionResult Login(string? returnUrl = null)
-    {
-        ViewData["ReturnUrl"] = returnUrl;
-        return View(new Usuario());
-    }
-
-    // POST: /Usuario/Login
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Login(string correo, string clave, string? returnUrl = null)
-    {
-        ViewData["ReturnUrl"] = returnUrl;
-
-        var usuario = await _usuarioRepository.ValidarLoginAsync(correo, clave);
-        if (usuario == null)
-        {
-            ModelState.AddModelError(string.Empty, "Correo o contraseña incorrectos, o usuario inactivo.");
-            return View();
-        }
-
-        var claims = new List<Claim>
-        {
-            new Claim(ClaimTypes.NameIdentifier, usuario.IdUsuario.ToString()),
-            new Claim(ClaimTypes.Name, $"{usuario.Nombres} {usuario.Apellidos}".Trim()),
-            new Claim(ClaimTypes.Email, usuario.Correo),
-            new Claim(ClaimTypes.Role, usuario.IdRolNavigation?.NombreRol ?? usuario.IdRol.ToString())
-        };
-
-        var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
-        await HttpContext.SignInAsync(
-            CookieAuthenticationDefaults.AuthenticationScheme,
-            new ClaimsPrincipal(identity));
-
-        if (!string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl))
-            return Redirect(returnUrl);
-
-        return RedirectToAction("Index", "Home");
-    }
-
-    // POST: /Usuario/Logout
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Logout()
-    {
-        await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-        return RedirectToAction("Index", "Home");
-    }
-
-    private async Task CargarRolesAsync()
-    {
-        var roles = await _usuarioRepository.ListarRolesAsync();
-        ViewBag.Roles = new SelectList(roles, nameof(Rol.IdRol), nameof(Rol.NombreRol));
     }
 }

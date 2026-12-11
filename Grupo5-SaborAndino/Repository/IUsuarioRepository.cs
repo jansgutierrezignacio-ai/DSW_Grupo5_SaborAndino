@@ -4,12 +4,13 @@ namespace Grupo5_SaborAndino.Repository
 {
     public interface IUsuarioRepository
     {
-        Task<IEnumerable<Usuario>> ListarAsync();
-        Task<Usuario?> BuscarPorIdAsync(int id);
-        Task<Usuario?> ValidarLoginAsync(string correo, string clave);
-        Task<bool> RegistrarAsync(Usuario usuario);
-        Task<bool> EditarAsync(int id, Usuario usuario);
-        Task<bool> BorrarAsync(int id);
-        Task<IEnumerable<Rol>> ListarRolesAsync();
+        Task<List<Usuario>> ListarAsync();
+        Task<Usuario?> ObtenerPorIdAsync(int id);
+        Task<bool> ExisteCorreoAsync(string correo, int? excluirId = null);
+        Task<bool> TienePedidosAsync(int idUsuario);
+        Task CrearAsync(Usuario usuario);
+        Task ActualizarAsync(Usuario usuario);
+        Task EliminarAsync(Usuario usuario);
+        Task<List<Rol>> ListarRolesActivosAsync();
     }
 }

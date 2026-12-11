@@ -1,0 +1,102 @@
+@model IEnumerable<Grupo5_SaborAndino.Models.Usuario>
+
+@{
+    ViewData["Title"] = "Usuarios";
+    var buscar = ViewBag.Buscar as string;
+    var idRolFiltro = ViewBag.IdRolFiltro as int?;
+    var hayFiltro = !string.IsNullOrWhiteSpace(buscar) || idRolFiltro.HasValue;
+}
+
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center py-3">
+        <h4 class="mb-0">Gestión de Usuarios</h4>
+        <a asp-action="Crear" class="btn btn-light btn-sm fw-semibold">Nuevo Usuario</a>
+    </div>
+    <div class="card-body">
+        @if (TempData["Mensaje"] != null)
+        {
+            var tipo = TempData["TipoMensaje"] ?? "success";
+            <div class="alert alert-@tipo alert-dismissible fade show" role="alert">
+                @TempData["Mensaje"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+            </div>
+        }
+
+        <form asp-action="Index" method="get" class="row g-2 align-items-end mb-4">
+            <div class="col-md-6">
+                <label for="buscar" class="form-label fw-semibold small mb-1">Buscar</label>
+                <input type="text" id="buscar" name="buscar" value="@buscar" class="form-control" />
+            </div>
+            <div class="col-md-3">
+                <label for="idRol" class="form-label fw-semibold small mb-1">Rol</label>
+                <select id="idRol" name="idRol" asp-items="ViewBag.Roles" class="form-select">
+                    <option value="">Todos los roles</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-fill">Filtrar</button>
+                <a asp-action="Index" class="btn btn-outline-secondary flex-fill">Limpiar</a>
+            </div>
+        </form>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombres</th>
+                        <th>Apellidos</th>
+                        <th>Correo</th>
+                        <th>Teléfono</th>
+                        <th>Rol</th>
+                        <th class="text-center">Estado</th>
+                        <th>Fecha Registro</th>
+                        <th class="text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="9" class="text-center text-muted py-4">
+                                @(hayFiltro ? "No se encontraron usuarios con los filtros aplicados." : "No hay usuarios registrados.")
+                            </td>
+                        </tr>
+                    }
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.IdUsuario</td>
+                            <td class="fw-semibold">@item.Nombres</td>
+                            <td>@item.Apellidos</td>
+                            <td>@item.Correo</td>
+                            <td>@(string.IsNullOrWhiteSpace(item.Telefono) ? "-" : item.Telefono)</td>
+                            <td>
+                                <span class="badge bg-info text-dark">@(item.IdRolNavigation?.NombreRol ?? "-")</span>
+                            </td>
+                            <td class="text-center">
+                                @if (item.Estado)
+                                {
+                                    <span class="badge bg-success">Activo</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Inactivo</span>
+                                }
+                            </td>
+                            <td>@item.FechaRegistro.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td class="text-center text-nowrap">
+                                <a asp-action="Editar" asp-route-id="@item.IdUsuario" class="btn btn-warning btn-sm me-1">Editar</a>
+                                <form asp-action="Eliminar" asp-route-id="@item.IdUsuario" method="post" class="d-inline"
+                                      onsubmit="return confirm('¿Está seguro de eliminar al usuario @item.Nombres @item.Apellidos?');">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
