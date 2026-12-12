@@ -1,68 +1,66 @@
-﻿@model IEnumerable<Grupo5_SaborAndino.Models.DetallePedido>
-
+﻿@model List<Pedido>
 @{
-    ViewData["Title"] = "Detalle de Pedidos";
+    ViewData["Title"] = "Gestión de pedidos";
+    var estados = new[] { "Pendiente", "En Preparación", "Entregado", "Pagado", "Cancelado" };
 }
 
-<div class="card shadow-sm border-0">
-    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center py-3">
-        <h4 class="mb-0"><i class="bi bi-receipt me-2"></i>Gestión de Detalle de Pedidos</h4>
-        <a asp-action="Crear" class="btn btn-light btn-sm fw-semibold">
-            <i class="bi bi-plus-circle me-1"></i>Nuevo Detalle
-        </a>
-    </div>
-    <div class="card-body">
-        @if (TempData["Mensaje"] != null)
-        {
-            var tipo = TempData["TipoMensaje"] ?? "success";
-            <div class="alert alert-@tipo alert-dismissible fade show" role="alert">
-                @TempData["Mensaje"]
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
-            </div>
-        }
+<h2 class="mb-3">Gestión de pedidos</h2>
 
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
-                    <tr>
-                        <th>ID</th>
-                        <th>Pedido / Mesa</th>
-                        <th>Plato</th>
-                        <th class="text-center">Cantidad</th>
-                        <th class="text-end">Precio Unit.</th>
-                        <th class="text-end">Subtotal</th>
-                        <th class="text-center">Acciones</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var item in Model)
+<form asp-action="Index" method="get" class="d-flex gap-2 mb-3" style="max-width:420px">
+    <select name="estado" class="form-select">
+        <option value="">Todos los estados</option>
+        @foreach (var e in estados)
+        {
+            <option value="@e" selected="@(ViewBag.Estado == e)">@e</option>
+        }
+    </select>
+    <button type="submit" class="btn btn-primary">Filtrar</button>
+    <a asp-action="Index" class="btn btn-secondary">Limpiar</a>
+</form>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">No hay pedidos.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Fecha</th>
+                    <th>Cliente</th>
+                    <th>Teléfono</th>
+                    <th>Dirección</th>
+                    <th class="text-end">Total</th>
+                    <th>Estado</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model)
+                {
+                    var color = p.EstadoPedido switch
                     {
-                        <tr>
-                            <td>@item.IdDetalle</td>
-                            <td>
-                                <span class="badge bg-info text-dark me-1">Pedido #@item.IdPedido</span>
-                                <small class="text-muted">Mesa @(item.IdPedidoNavigation?.IdMesaNavigation?.NumeroMesa ?? "-")</small>
-                            </td>
-                            <td class="fw-semibold">@(item.IdPlatoNavigation?.NombrePlato ?? "-")</td>
-                            <td class="text-center">@item.Cantidad</td>
-                            <td class="text-end">S/ @item.PrecioUnitario.ToString("N2")</td>
-                            <td class="text-end fw-semibold">S/ @((item.Subtotal ?? (item.Cantidad * item.PrecioUnitario)).ToString("N2"))</td>
-                            <td class="text-center">
-                                <a asp-action="Editar" asp-route-id="@item.IdDetalle" class="btn btn-warning btn-sm me-1">
-                                    <i class="bi bi-pencil-square"></i> Editar
-                                </a>
-                                <form asp-action="Eliminar" asp-route-id="@item.IdDetalle" method="post" class="d-inline"
-                                      onsubmit="return confirm('¿Está seguro de eliminar este detalle del Pedido #@item.IdPedido?');">
-                                    @Html.AntiForgeryToken()
-                                    <button type="submit" class="btn btn-danger btn-sm">
-                                        <i class="bi bi-trash"></i> Eliminar
-                                    </button>
-                                </form>
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
+                        "Pendiente" => "bg-warning text-dark",
+                        "En Preparación" => "bg-info text-dark",
+                        "Entregado" => "bg-primary",
+                        "Pagado" => "bg-success",
+                        _ => "bg-secondary"
+                    };
+                    <tr>
+                        <td>@p.IdPedido</td>
+                        <td>@p.FechaPedido.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@p.IdUsuarioNavigation.Nombres @p.IdUsuarioNavigation.Apellidos</td>
+                        <td>@(p.TelefonoContacto ?? "-")</td>
+                        <td>@(p.DireccionEntrega ?? "-")</td>
+                        <td class="text-end">S/ @p.Total.ToString("0.00")</td>
+                        <td><span class="badge @color">@p.EstadoPedido</span></td>
+                        <td><a asp-action="Detalle" asp-route-id="@p.IdPedido" class="btn btn-sm btn-outline-primary">Ver</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
     </div>
-</div>
+}

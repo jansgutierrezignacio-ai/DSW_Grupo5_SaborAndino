@@ -1,0 +1,69 @@
+﻿@model List<Pedido>
+@{
+    ViewData["Title"] = "Pedidos";
+ 
+}
+
+<h2 class="mb-3">Mis pedidos</h2>.
+@if (TempData["Mensaje"] != null)
+{
+    <div class="alert alert-@(TempData["TipoMensaje"] ?? "info")">@TempData["Mensaje"]</div>
+}
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">Aún no hay pedidos.</div>
+    <a asp-controller="Carta" asp-action="Index" class="btn btn-primary">Ver la carta</a>
+}
+
+@foreach (var p in Model)
+{
+    var color = p.EstadoPedido switch
+    {
+        "Pendiente" => "bg-warning text-dark",
+        "En Preparación" => "bg-info text-dark",
+        "Entregado" => "bg-primary",
+        "Pagado" => "bg-success",
+        _ => "bg-secondary"
+    };
+
+    <div class="card mb-3 shadow-sm">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span>
+                <strong>Pedido #@p.IdPedido</strong>
+                <span class="text-muted ms-2">@p.FechaPedido.ToString("dd/MM/yyyy HH:mm")</span>
+              
+            </span>
+            <span class="badge @color">@p.EstadoPedido</span>
+        </div>
+        <div class="card-body">
+            <p class="mb-2 small text-muted">
+                Entrega: @(p.DireccionEntrega ?? "-") · Tel: @(p.TelefonoContacto ?? "-")
+            </p>
+            <table class="table table-sm mb-2">
+                <thead>
+                    <tr><th>Plato</th><th class="text-center">Cant.</th><th class="text-end">Precio</th><th class="text-end">Subtotal</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var d in p.DetallePedidos)
+                    {
+                        <tr>
+                            <td>@d.IdPlatoNavigation.NombrePlato</td>
+                            <td class="text-center">@d.Cantidad</td>
+                            <td class="text-end">S/ @d.PrecioUnitario.ToString("0.00")</td>
+                            <td class="text-end">S/ @((d.Cantidad * d.PrecioUnitario).ToString("0.00"))</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <div class="text-end fw-bold">Total: S/ @p.Total.ToString("0.00")</div>
+            @if (p.EstadoPedido == "Pendiente")
+            {
+                <form asp-action="Cancelar" asp-route-id="@p.IdPedido" method="post" class="text-end mt-2"
+                      onsubmit="return confirm('¿Cancelar el pedido #@p.IdPedido?');">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Cancelar pedido</button>
+                </form>
+            }
+        </div>
+    </div>
+}

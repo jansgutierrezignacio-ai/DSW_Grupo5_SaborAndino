@@ -1,0 +1,18 @@
+﻿using Grupo5_SaborAndino.Models;
+
+namespace Grupo5_SaborAndino.Repository
+{
+    public interface IPedidoRepository
+    {
+        
+        Task<List<Pedido>> ListarAsync(int? idUsuario);
+        Task<Pedido?> ObtenerDeUsuarioAsync(int idPedido, int idUsuario);
+        Task GuardarConStockAsync(Pedido pedido);
+        Task<Pedido?> ObtenerConDetalleAsync(int idPedido, int? idUsuario);
+        Task CancelarConStockAsync(Pedido pedido);
+        Task<List<Pedido>> ListarTodosAsync(string? estado);
+        Task<Pedido?> ObtenerCompletoAsync(int idPedido);
+        Task CambiarEstadoAsync(Pedido pedido, string nuevoEstado);
+
+    }
+}

@@ -1,0 +1,114 @@
+﻿@model Pedido
+@{
+    ViewData["Title"] = "Pedido #" + Model.IdPedido;
+    var flujo = new[] { "Pendiente", "En Preparación", "Entregado", "Pagado" };
+    var pos = Array.IndexOf(flujo, Model.EstadoPedido);
+    var siguiente = pos >= 0 && pos < flujo.Length - 1 ? flujo[pos + 1] : null;
+    var cancelado = Model.EstadoPedido == "Cancelado";
+    var cancelable = Model.EstadoPedido == "Pendiente" || Model.EstadoPedido == "En Preparación";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Pedido #@Model.IdPedido</h2>
+    <a asp-action="Index" class="btn btn-secondary">Volver</a>
+</div>
+
+@if (TempData["Mensaje"] != null)
+{
+    <div class="alert alert-@(TempData["TipoMensaje"] ?? "info")">@TempData["Mensaje"]</div>
+}
+
+@* ===== Progreso ===== *@
+<div class="card mb-3">
+    <div class="card-body">
+        @if (cancelado)
+        {
+            <span class="badge bg-secondary fs-6">Pedido cancelado</span>
+        }
+        else
+        {
+            <div class="d-flex justify-content-between text-center">
+                @for (var i = 0; i < flujo.Length; i++)
+                {
+                    var hecho = i <= pos;
+                    <div class="flex-fill">
+                        <span class="badge rounded-pill @(hecho ? "bg-success" : "bg-light text-muted border")">@(i + 1)</span>
+                        <div class="small mt-1 @(i == pos ? "fw-bold" : "text-muted")">@flujo[i]</div>
+                    </div>
+                }
+            </div>
+            <div class="progress mt-2" style="height:6px">
+                <div class="progress-bar bg-success" style="width:@((pos + 1) * 100 / flujo.Length)%"></div>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header">Cliente</div>
+            <div class="card-body">
+                <p class="mb-1"><strong>@Model.IdUsuarioNavigation.Nombres @Model.IdUsuarioNavigation.Apellidos</strong></p>
+                <p class="mb-1">@Model.IdUsuarioNavigation.Correo</p>
+                <p class="mb-0">Tel: @(Model.TelefonoContacto ?? "-")</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header">Entrega</div>
+            <div class="card-body">
+                <p class="mb-1">@(Model.DireccionEntrega ?? "-")</p>
+                <p class="mb-0 text-muted small">Pedido realizado el @Model.FechaPedido.ToString("dd/MM/yyyy HH:mm")</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead class="table-light">
+                <tr><th>Plato</th><th class="text-center">Cant.</th><th class="text-end">Precio</th><th class="text-end">Subtotal</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var d in Model.DetallePedidos)
+                {
+                    <tr>
+                        <td>
+                            @if (d.IdPlatoNavigation.ImagenUrl != null)
+                            {
+                                <img src="@d.IdPlatoNavigation.ImagenUrl" alt="" class="rounded me-2"
+                                     style="width:40px;height:40px;object-fit:cover" />
+                            }
+                            @d.IdPlatoNavigation.NombrePlato
+                        </td>
+                        <td class="text-center">@d.Cantidad</td>
+                        <td class="text-end">S/ @d.PrecioUnitario.ToString("0.00")</td>
+                        <td class="text-end">S/ @((d.Cantidad * d.PrecioUnitario).ToString("0.00"))</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr><th colspan="3" class="text-end">Total</th><th class="text-end">S/ @Model.Total.ToString("0.00")</th></tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+
+<div class="d-flex gap-2">
+    @if (siguiente != null)
+    {
+        <form asp-action="Avanzar" asp-route-id="@Model.IdPedido" method="post">
+            <button type="submit" class="btn btn-primary">Pasar a @siguiente</button>
+        </form>
+    }
+    @if (cancelable)
+    {
+        <form asp-action="Cancelar" asp-route-id="@Model.IdPedido" method="post"
+              onsubmit="return confirm('¿Cancelar el pedido #@Model.IdPedido? Se devolverá el stock.');">
+            <button type="submit" class="btn btn-outline-danger">Cancelar pedido</button>
+        </form>
+    }
+</div>

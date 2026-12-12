@@ -1,11 +1,13 @@
-﻿using System.Security.Claims;
-using Grupo5_SaborAndino.Models;
+﻿using Grupo5_SaborAndino.Models;
 using Grupo5_SaborAndino.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using System.Security.Claims;
 
 namespace Grupo5_SaborAndino.Controllers
 {
+    [Authorize(Roles = "Administrador")]
     public class UsuarioController : Controller
     {
         private readonly IUsuarioService _service;

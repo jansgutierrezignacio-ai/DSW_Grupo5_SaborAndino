@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace Grupo5_SaborAndino.Controllers
 {
-    //[Authorize(Roles = "Administrador")] por el momento no se requiere autorización para acceder a los platos
+    [Authorize(Roles = "Administrador")]
     public class PlatosController : Controller
     {
         private readonly IPlatoService _service;

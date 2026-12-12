@@ -1,4 +1,25 @@
 ﻿<!DOCTYPE html>
+@using System.Security.Claims
+@using System.Text.Json
+@{
+    // Cantidad total de unidades en el carrito (se guarda en sesión)
+    var jsonCarrito = Context.Session.GetString("carrito");
+    var cantidadCarrito = jsonCarrito == null
+        ? 0
+        : JsonSerializer.Deserialize<Dictionary<int, int>>(jsonCarrito)!.Values.Sum();
+
+    // Para resaltar el enlace de la sección actual
+    var controlador = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    string Activo(params string[] controladores) =>
+        controladores.Contains(controlador, StringComparer.OrdinalIgnoreCase) ? "active" : "";
+
+    // Datos del usuario actual
+    var autenticado = User.Identity?.IsAuthenticated == true;
+    var esAdmin = User.IsInRole("Administrador");
+    var nombreUsuario = User.Identity?.Name ?? "";
+    var rolUsuario = User.FindFirstValue(ClaimTypes.Role) ?? "";
+    var inicial = nombreUsuario.Length > 0 ? nombreUsuario[0].ToString().ToUpper() : "?";
+}
 <html lang="es">
 <head>
     <meta charset="utf-8" />
@@ -8,62 +29,106 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom shadow-sm">
+    <header class="site-header">
+        <nav class="navbar navbar-expand-lg bg-white border-bottom">
             <div class="container">
-                <a class="navbar-brand fw-bold fs-4" asp-controller="Home" asp-action="Index">
-                    Sabor Andino
+
+                <a class="navbar-brand brand" asp-controller="Home" asp-action="Index">
+                    Sabor <span class="brand-accent">Andino</span>
                 </a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal">
+
+                @* Carrito: siempre visible (también en celular). En escritorio va a la derecha del todo *@
+                <a asp-controller="Carrito" asp-action="Index"
+                   class="btn btn-light border btn-cart ms-auto me-2 ms-lg-0 me-lg-0 order-lg-3 @Activo("Carrito")"
+                   title="Mi carrito" aria-label="Mi carrito">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .491.592l-1.5 8A.5.5 0 0 1 13 12H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5M5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4m7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4" />
+                    </svg>
+                    @if (cantidadCarrito > 0)
+                    {
+                        <span class="badge rounded-pill bg-danger cart-badge">@cantidadCarrito</span>
+                    }
+                </a>
+
+                <button class="navbar-toggler order-lg-1" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#menuPrincipal" aria-controls="menuPrincipal"
+                        aria-expanded="false" aria-label="Mostrar menú">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="collapse navbar-collapse" id="menuPrincipal">
-                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+
+                <div class="collapse navbar-collapse order-lg-2" id="menuPrincipal">
+
+                    @* ===== Navegación principal ===== *@
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Home" asp-action="Index">Inicio</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Categorias" asp-action="Index">Categorías</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Platos" asp-action="Index">Platos</a>
+                            <a class="nav-link @Activo("Home")" asp-controller="Home" asp-action="Index">Inicio</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Mesas" asp-action="Index">Mesas</a>
+                            <a class="nav-link @Activo("Carta")" asp-controller="Carta" asp-action="Index">Carta</a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Pedidos" asp-action="Index">Pedidos</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="DetallePedidos" asp-action="Index">Detalle Pedidos</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Clientes" asp-action="Index">Clientes</a>
-                        </li>
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle text-dark" href="#" role="button" data-bs-toggle="dropdown">
-                                Administración
-                            </a>
-                            <ul class="dropdown-menu">
-                                <li><a class="dropdown-item" asp-controller="Usuario" asp-action="Index">Usuarios</a></li>
-                                <li><a class="dropdown-item" asp-controller="Roles" asp-action="Index">Roles</a></li>
-                            </ul>
-                        </li>
-                    </ul>
-                    <div class="d-flex gap-2">
-                        @if (User.Identity?.IsAuthenticated == true)
+
+                        @if (autenticado)
                         {
-                            <span class="navbar-text me-2">Hola, @User.Identity.Name</span>
-                            <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
-                                @Html.AntiForgeryToken()
-                                <button type="submit" class="btn btn-outline-danger btn-sm">Salir</button>
-                            </form>
+                            <li class="nav-item">
+                                <a class="nav-link @Activo("Pedidos")" asp-controller="Pedidos" asp-action="Index">Mis pedidos</a>
+                            </li>
+                        }
+
+                        @if (esAdmin)
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle @Activo("Platos", "Categorias", "Clientes", "DetallePedidos", "Usuario")"
+                                   href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    Administración
+                                </a>
+                                <ul class="dropdown-menu">
+                                    <li><h6 class="dropdown-header">Carta</h6></li>
+                                    <li><a class="dropdown-item" asp-controller="Platos" asp-action="Index">Platos</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Categorias" asp-action="Index">Categorías</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><h6 class="dropdown-header">Ventas</h6></li>
+                                    <li><a class="dropdown-item" asp-controller="DetallePedidos" asp-action="Index">Detalle de pedidos</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Clientes" asp-action="Index">Clientes</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><h6 class="dropdown-header">Seguridad</h6></li>
+                                    <li><a class="dropdown-item" asp-controller="Usuario" asp-action="Index">Usuarios</a></li>
+                                </ul>
+                            </li>
+                        }
+                    </ul>
+
+                    @* ===== Cuenta ===== *@
+                    <div class="d-flex align-items-lg-center gap-2 pb-2 pb-lg-0 me-lg-2">
+                        @if (autenticado)
+                        {
+                            <div class="dropdown">
+                                <button class="btn btn-light border user-toggle d-flex align-items-center gap-2"
+                                        type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <span class="avatar" aria-hidden="true">@inicial</span>
+                                    <span class="user-name">@nombreUsuario</span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li class="px-3 py-2">
+                                        <div class="fw-semibold">@nombreUsuario</div>
+                                        @if (rolUsuario != "")
+                                        {
+                                            <div class="small text-muted">@rolUsuario</div>
+                                        }
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item" asp-controller="Pedidos" asp-action="Index">Mis pedidos</a></li>
+                                    <li>
+                                        <form asp-controller="Account" asp-action="Logout" method="post">
+                                            <button type="submit" class="dropdown-item text-danger">Cerrar sesión</button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </div>
                         }
                         else
                         {
-                            <a class="btn btn-primary btn-sm px-3" asp-controller="Account" asp-action="Login">
-                                Iniciar Sesión
-                            </a>
+                            <a class="btn btn-outline-primary" asp-controller="Account" asp-action="Login">Iniciar sesión</a>
+                            <a class="btn btn-primary" asp-controller="Account" asp-action="Registro">Crear cuenta</a>
                         }
                     </div>
                 </div>
@@ -75,9 +140,9 @@
         @RenderBody()
     </main>
 
-    <footer class="border-top py-3 mt-5 text-muted">
-        <div class="container">
-            &copy; 2026 - Grupo5_SaborAndino
+    <footer class="site-footer border-top py-3 text-muted">
+        <div class="container small">
+            &copy; 2026 Sabor Andino &middot; Grupo 5
         </div>
     </footer>
 

@@ -1,0 +1,11 @@
+﻿@model Pedido
+@{
+    ViewData["Title"] = "Pedido realizado";
+}
+
+<div class="alert alert-success">
+    <h4>¡Pedido #@Model.IdPedido realizado!</h4>
+    <p>Total: S/ @Model.Total.ToString("0.00") · Estado: @Model.EstadoPedido</p>
+    <p>Lo llevaremos a: @Model.DireccionEntrega</p>
+</div>
+<a asp-controller="Carta" asp-action="Index" class="btn btn-primary">Volver a la carta</a>

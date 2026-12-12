@@ -22,8 +22,6 @@ public partial class SaborAndinoContext : DbContext
 
     public virtual DbSet<DetallePedido> DetallePedidos { get; set; }
 
-    public virtual DbSet<Mesa> Mesas { get; set; }
-
     public virtual DbSet<Pedido> Pedidos { get; set; }
 
     public virtual DbSet<Plato> Platos { get; set; }
@@ -107,23 +105,6 @@ public partial class SaborAndinoContext : DbContext
                 .HasConstraintName("FK_DetallePedido_Plato");
         });
 
-        modelBuilder.Entity<Mesa>(entity =>
-        {
-            entity.HasKey(e => e.IdMesa).HasName("PK__Mesa__4D7E81B19E438216");
-
-            entity.ToTable("Mesa");
-
-            entity.HasIndex(e => e.NumeroMesa, "UQ__Mesa__A5588DD221E3EF59").IsUnique();
-
-            entity.Property(e => e.EstadoMesa)
-                .HasMaxLength(20)
-                .IsUnicode(false)
-                .HasDefaultValue("Disponible");
-            entity.Property(e => e.NumeroMesa)
-                .HasMaxLength(10)
-                .IsUnicode(false);
-        });
-
         modelBuilder.Entity<Pedido>(entity =>
         {
             entity.HasKey(e => e.IdPedido).HasName("PK__Pedido__9D335DC3E8EE791B");
@@ -142,11 +123,6 @@ public partial class SaborAndinoContext : DbContext
             entity.HasOne(d => d.IdClienteNavigation).WithMany(p => p.Pedidos)
                 .HasForeignKey(d => d.IdCliente)
                 .HasConstraintName("FK_Pedido_Cliente");
-
-            entity.HasOne(d => d.IdMesaNavigation).WithMany(p => p.Pedidos)
-                .HasForeignKey(d => d.IdMesa)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_Pedido_Mesa");
 
             entity.HasOne(d => d.IdUsuarioNavigation).WithMany(p => p.Pedidos)
                 .HasForeignKey(d => d.IdUsuario)

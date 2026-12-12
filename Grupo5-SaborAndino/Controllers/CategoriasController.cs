@@ -1,10 +1,12 @@
 ﻿using Grupo5_SaborAndino.Data;
 using Grupo5_SaborAndino.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace Grupo5_SaborAndino.Controllers
 {
+    [Authorize(Roles = "Administrador")]
     public class CategoriasController : Controller
     {
         private readonly SaborAndinoContext _context;

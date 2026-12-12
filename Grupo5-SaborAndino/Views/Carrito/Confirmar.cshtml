@@ -1,0 +1,33 @@
+﻿@model List<ItemCarrito>
+@{
+    ViewData["Title"] = "Confirmar pedido";
+}
+
+<h2 class="mb-3">Confirmar pedido</h2>
+
+<ul class="list-group mb-3">
+    @foreach (var i in Model)
+    {
+        <li class="list-group-item d-flex justify-content-between">
+            <span>@i.Cantidad × @i.Plato.NombrePlato</span>
+            <span>S/ @i.Subtotal.ToString("0.00")</span>
+        </li>
+    }
+    <li class="list-group-item d-flex justify-content-between fw-bold">
+        <span>Total</span><span>S/ @Model.Sum(i => i.Subtotal).ToString("0.00")</span>
+    </li>
+</ul>
+
+<form asp-action="Confirmar" method="post" class="col-md-6">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="mb-3">
+        <label class="form-label">Dirección de entrega</label>
+        <input name="direccion" class="form-control" maxlength="200" required />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Teléfono de contacto</label>
+        <input name="telefono" value="@ViewBag.Telefono" class="form-control" maxlength="15" />
+    </div>
+    <button type="submit" class="btn btn-primary">Realizar pedido</button>
+    <a asp-action="Index" class="btn btn-secondary">Volver</a>
+</form>

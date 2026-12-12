@@ -10,6 +10,7 @@ namespace Grupo5_SaborAndino.Controllers
 {
     public class AccountController : Controller
     {
+        public IActionResult AccessDenied() => View();
         private readonly SaborAndinoContext _context;
         public AccountController(SaborAndinoContext context) => _context = context;
 

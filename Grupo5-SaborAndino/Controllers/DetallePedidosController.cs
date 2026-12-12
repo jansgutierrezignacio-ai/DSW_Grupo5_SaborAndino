@@ -1,116 +1,46 @@
-﻿using Grupo5_SaborAndino.Models;
-using Grupo5_SaborAndino.Services;
+﻿using Grupo5_SaborAndino.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace Grupo5_SaborAndino.Controllers
 {
+    [Authorize(Roles = "Administrador")]
     public class DetallePedidosController : Controller
     {
-        private readonly IDetallePedidoService _service;
+        private readonly IPedidoService _service;
+        public DetallePedidosController(IPedidoService service) => _service = service;
 
-        public DetallePedidosController(IDetallePedidoService service)
+        public async Task<IActionResult> Index(string? estado, string? buscar)
         {
-            _service = service;
+            var (pedidos, conteo) = await _service.BuscarAsync(estado, buscar);
+            ViewBag.Estado = estado;
+            ViewBag.Buscar = buscar;
+            ViewBag.Conteo = conteo;
+            return View(pedidos);
         }
 
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Detalle(int id)
         {
-            var lista = await _service.ListarAsync();
-            return View(lista);
+            var pedido = await _service.ObtenerCompletoAsync(id);
+            return pedido == null ? NotFound() : View(pedido);
         }
 
-        public async Task<IActionResult> Crear()
+        [HttpPost, ValidateAntiForgeryToken]
+        public async Task<IActionResult> Avanzar(int id)
         {
-            await CargarListasAsync();
-            return View(new DetallePedido { Cantidad = 1 });
+            var (exito, mensaje) = await _service.AvanzarEstadoAsync(id);
+            TempData["Mensaje"] = mensaje;
+            TempData["TipoMensaje"] = exito ? "success" : "warning";
+            return RedirectToAction(nameof(Detalle), new { id });
         }
 
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Crear(DetallePedido detalle)
+        [HttpPost, ValidateAntiForgeryToken]
+        public async Task<IActionResult> Cancelar(int id)
         {
-            ModelState.Remove("IdPedidoNavigation");
-            ModelState.Remove("IdPlatoNavigation");
-
-            if (!ModelState.IsValid)
-            {
-                await CargarListasAsync(detalle.IdPedido, detalle.IdPlato);
-                return View(detalle);
-            }
-
-            var resultado = await _service.CrearAsync(detalle);
-            if (!resultado.Exito)
-            {
-                ModelState.AddModelError(resultado.Campo ?? string.Empty, resultado.Error!);
-                await CargarListasAsync(detalle.IdPedido, detalle.IdPlato);
-                return View(detalle);
-            }
-
-            TempData["Mensaje"] = "Detalle de pedido registrado correctamente.";
-            TempData["TipoMensaje"] = "success";
-            return RedirectToAction(nameof(Index));
-        }
-
-        public async Task<IActionResult> Editar(int id)
-        {
-            var detalle = await _service.ObtenerPorIdAsync(id);
-            if (detalle == null)
-                return NotFound();
-
-            await CargarListasAsync(detalle.IdPedido, detalle.IdPlato);
-            return View(detalle);
-        }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Editar(int id, DetallePedido detalle)
-        {
-            if (id != detalle.IdDetalle)
-                return BadRequest();
-
-            ModelState.Remove("IdPedidoNavigation");
-            ModelState.Remove("IdPlatoNavigation");
-
-            if (!ModelState.IsValid)
-            {
-                await CargarListasAsync(detalle.IdPedido, detalle.IdPlato);
-                return View(detalle);
-            }
-
-            var resultado = await _service.ActualizarAsync(detalle);
-            if (!resultado.Exito)
-            {
-                ModelState.AddModelError(resultado.Campo ?? string.Empty, resultado.Error!);
-                await CargarListasAsync(detalle.IdPedido, detalle.IdPlato);
-                return View(detalle);
-            }
-
-            TempData["Mensaje"] = "Detalle de pedido actualizado correctamente.";
-            TempData["TipoMensaje"] = "success";
-            return RedirectToAction(nameof(Index));
-        }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Eliminar(int id)
-        {
-            var resultado = await _service.EliminarAsync(id);
-            TempData["Mensaje"] = resultado.Mensaje;
-            TempData["TipoMensaje"] = resultado.Tipo;
-            return RedirectToAction(nameof(Index));
-        }
-
-        private async Task CargarListasAsync(int? idPedido = null, int? idPlato = null)
-        {
-            var pedidos = await _service.ListarPedidosAsync();
-            var platos = await _service.ListarPlatosAsync();
-
-            ViewBag.IdPedido = new SelectList(pedidos, "IdPedido", "IdPedido", idPedido);
-            ViewBag.IdPlato = new SelectList(platos, "IdPlato", "NombrePlato", idPlato);
-            ViewBag.Pedidos = ViewBag.IdPedido;
-            ViewBag.Platos = ViewBag.IdPlato;
-            ViewBag.PreciosPlatos = platos.ToDictionary(p => p.IdPlato, p => p.Precio);
+            var (exito, mensaje) = await _service.CancelarAdminAsync(id);
+            TempData["Mensaje"] = mensaje;
+            TempData["TipoMensaje"] = exito ? "success" : "warning";
+            return RedirectToAction(nameof(Detalle), new { id });
         }
     }
 }
