@@ -17,6 +17,9 @@ namespace Grupo5_SaborAndino.Services
         Task<Pedido?> ObtenerCompletoAsync(int idPedido);
         Task<(bool Exito, string Mensaje)> AvanzarEstadoAsync(int idPedido);
         Task<(bool Exito, string Mensaje)> CancelarAdminAsync(int idPedido);
+        Task<(bool Exito, string Mensaje)> ActualizarEstadoAsync(int idPedido, string nuevoEstado);
+        Task<(bool Exito, string Mensaje)> ActualizarDatosAsync(int idPedido, string? direccion, string? telefono, int? idCliente);
+        Task<(bool Exito, string Mensaje)> EliminarAsync(int idPedido);
         Task<(List<Pedido> Pedidos, Dictionary<string, int> Conteo)> BuscarAsync(string? estado, string? buscar);
     }
 }

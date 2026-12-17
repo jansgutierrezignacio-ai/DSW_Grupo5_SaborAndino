@@ -88,7 +88,7 @@ namespace Grupo5_SaborAndino.Repository
         {
             var consulta = _context.Pedidos
                 .Include(p => p.IdUsuarioNavigation)
-                .Include(p => p.DetallePedidos)
+                .Include(p => p.DetallePedidos).ThenInclude(d => d.IdPlatoNavigation)
                 .AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(estado))
@@ -108,6 +108,34 @@ namespace Grupo5_SaborAndino.Repository
         {
             pedido.EstadoPedido = nuevoEstado;
             await _context.SaveChangesAsync();
+        }
+
+        public Task GuardarCambiosAsync() => _context.SaveChangesAsync();
+
+        public async Task EliminarAsync(Pedido pedido, bool restaurarStock)
+        {
+            using var tx = await _context.Database.BeginTransactionAsync();
+            try
+            {
+                if (restaurarStock)
+                {
+                    foreach (var d in pedido.DetallePedidos)
+                    {
+                        var plato = await _context.Platos.FindAsync(d.IdPlato);
+                        if (plato != null) plato.Stock += d.Cantidad;
+                    }
+                }
+
+                _context.DetallePedidos.RemoveRange(pedido.DetallePedidos);
+                _context.Pedidos.Remove(pedido);
+                await _context.SaveChangesAsync();
+                await tx.CommitAsync();
+            }
+            catch
+            {
+                _context.ChangeTracker.Clear();
+                throw;
+            }
         }
 
     }

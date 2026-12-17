@@ -13,6 +13,8 @@ namespace Grupo5_SaborAndino.Repository
         Task<List<Pedido>> ListarTodosAsync(string? estado);
         Task<Pedido?> ObtenerCompletoAsync(int idPedido);
         Task CambiarEstadoAsync(Pedido pedido, string nuevoEstado);
+        Task GuardarCambiosAsync();
+        Task EliminarAsync(Pedido pedido, bool restaurarStock);
 
     }
 }

@@ -121,6 +121,67 @@ namespace Grupo5_SaborAndino.Services
             await _pedidos.CancelarConStockAsync(pedido);
             return (true, $"Pedido #{idPedido} cancelado.");
         }
+
+        public async Task<(bool Exito, string Mensaje)> ActualizarEstadoAsync(int idPedido, string nuevoEstado)
+        {
+            if (string.IsNullOrWhiteSpace(nuevoEstado))
+                return (false, "El estado es obligatorio.");
+
+            var estadoLimpio = nuevoEstado.Trim();
+            var estadosValidos = new[] { "Pendiente", "En Preparación", "Entregado", "Pagado", "Cancelado" };
+            var estadoCanonico = estadosValidos.FirstOrDefault(e => e.Equals(estadoLimpio, StringComparison.OrdinalIgnoreCase));
+            if (estadoCanonico == null)
+                return (false, $"Estado inválido. Valores permitidos: {string.Join(", ", estadosValidos)}.");
+
+            var pedido = await _pedidos.ObtenerCompletoAsync(idPedido);
+            if (pedido == null)
+                return (false, "Pedido no encontrado.");
+
+            if (estadoCanonico == "Cancelado")
+                return await CancelarAdminAsync(idPedido);
+
+            if (pedido.EstadoPedido == "Cancelado")
+                return (false, "No se puede cambiar el estado de un pedido cancelado.");
+
+            await _pedidos.CambiarEstadoAsync(pedido, estadoCanonico);
+            return (true, $"Pedido #{idPedido} actualizado a {estadoCanonico}.");
+        }
+
+        public async Task<(bool Exito, string Mensaje)> ActualizarDatosAsync(int idPedido, string? direccion,
+            string? telefono, int? idCliente)
+        {
+            var pedido = await _pedidos.ObtenerCompletoAsync(idPedido);
+            if (pedido == null)
+                return (false, "Pedido no encontrado.");
+
+            if (direccion != null)
+            {
+                if (string.IsNullOrWhiteSpace(direccion))
+                    return (false, "La dirección de entrega no puede estar vacía.");
+                pedido.DireccionEntrega = direccion.Trim();
+            }
+
+            if (telefono != null)
+                pedido.TelefonoContacto = string.IsNullOrWhiteSpace(telefono) ? null : telefono.Trim();
+
+            if (idCliente.HasValue)
+                pedido.IdCliente = idCliente.Value > 0 ? idCliente.Value : null;
+
+            await _pedidos.GuardarCambiosAsync();
+            return (true, $"Pedido #{idPedido} actualizado.");
+        }
+
+        // Al eliminar se devuelve el stock solo si el pedido aún no fue entregado/pagado ni cancelado.
+        public async Task<(bool Exito, string Mensaje)> EliminarAsync(int idPedido)
+        {
+            var pedido = await _pedidos.ObtenerCompletoAsync(idPedido);
+            if (pedido == null)
+                return (false, "Pedido no encontrado.");
+
+            var restaurarStock = pedido.EstadoPedido == "Pendiente" || pedido.EstadoPedido == "En Preparación";
+            await _pedidos.EliminarAsync(pedido, restaurarStock);
+            return (true, $"Pedido #{idPedido} eliminado.");
+        }
         public async Task<(List<Pedido> Pedidos, Dictionary<string, int> Conteo)> BuscarAsync(string? estado, string? buscar)
         {
             var todos = await _pedidos.ListarTodosAsync(null);
