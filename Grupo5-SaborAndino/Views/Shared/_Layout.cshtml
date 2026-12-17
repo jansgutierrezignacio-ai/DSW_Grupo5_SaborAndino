@@ -10,8 +10,12 @@
 
     // Para resaltar el enlace de la sección actual
     var controlador = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var accion = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
     string Activo(params string[] controladores) =>
         controladores.Contains(controlador, StringComparer.OrdinalIgnoreCase) ? "active" : "";
+    string ActivoAccion(string ctrl, string act) =>
+        controlador.Equals(ctrl, StringComparison.OrdinalIgnoreCase) &&
+        accion.Equals(act, StringComparison.OrdinalIgnoreCase) ? "active" : "";
 
     // Datos del usuario actual
     var autenticado = User.Identity?.IsAuthenticated == true;
@@ -65,6 +69,12 @@
                         </li>
                         <li class="nav-item">
                             <a class="nav-link @Activo("Carta")" asp-controller="Carta" asp-action="Index">Carta</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @ActivoAccion("Nosotros", "SobreNosotros")" asp-controller="Nosotros" asp-action="SobreNosotros">Sobre nosotros</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @ActivoAccion("Nosotros", "Ubicacion")" asp-controller="Nosotros" asp-action="Ubicacion">Ubicación</a>
                         </li>
 
                         @if (autenticado)
