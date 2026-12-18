@@ -1,21 +1,51 @@
 ﻿@model Plato
 
-<div asp-validation-summary="All" class="text-danger"></div>
-<div class="mb-3"><label class="form-label">Nombre</label><input asp-for="NombrePlato" class="form-control" maxlength="120" /></div>
-<div class="mb-3"><label class="form-label">Descripción</label><textarea asp-for="Descripcion" class="form-control" maxlength="250"></textarea></div>
-<div class="mb-3"><label class="form-label">Precio (S/)</label><input asp-for="Precio" class="form-control" /></div>
-<div class="mb-3"><label class="form-label">Stock</label><input asp-for="Stock" class="form-control" /></div>
+<div asp-validation-summary="All" class="text-danger small mb-3"></div>
+
+<div class="mb-3">
+    <label class="form-label">Nombre</label>
+    <input asp-for="NombrePlato" class="form-control" maxlength="120" />
+</div>
+
+<div class="mb-3">
+    <label class="form-label">Descripción</label>
+    <textarea asp-for="Descripcion" class="form-control" rows="3" maxlength="250"></textarea>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-6">
+        <label class="form-label">Precio (S/)</label>
+        <input asp-for="Precio" class="form-control" />
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">Stock</label>
+        <input asp-for="Stock" class="form-control" />
+    </div>
+</div>
+
 <div class="mb-3">
     <label class="form-label">Categoría</label>
     <select asp-for="IdCategoria" asp-items="ViewBag.Categorias" class="form-select">
         <option value="0">Seleccione</option>
     </select>
 </div>
-<div class="form-check mb-3"><input asp-for="Estado" class="form-check-input" /><label class="form-check-label" asp-for="Estado">Activo</label></div>
+
+<div class="form-check form-switch mb-3">
+    <input asp-for="Estado" class="form-check-input" />
+    <label class="form-check-label" asp-for="Estado">Plato Activo</label>
+</div>
+
 <input type="hidden" asp-for="ImagenUrl" />
-<div class="mb-3">
+<div class="mb-4">
     <label class="form-label">Imagen</label>
     <input type="file" name="imagen" class="form-control" accept=".jpg,.jpeg,.png,.webp" />
 </div>
-<button type="submit" class="btn btn-primary">Guardar</button>
-<a asp-action="Index" class="btn btn-secondary">Volver</a>
+
+<div class="d-flex justify-content-between pt-2">
+    <a asp-action="Index" class="btn btn-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Volver
+    </a>
+    <button type="submit" class="btn btn-primary px-4">
+        <i class="bi bi-save me-1"></i>Guardar
+    </button>
+</div>

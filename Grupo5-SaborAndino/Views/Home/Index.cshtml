@@ -1,113 +1,236 @@
 ﻿@{
-    ViewData["Title"] = "Página Principal";
+    ViewData["Title"] = "Inicio";
 }
 
-<!-- Banner Principal del Restaurante -->
-<div class="p-4 p-md-5 mb-4 rounded-3 text-white position-relative overflow-hidden"
-     style="background: linear-gradient(rgba(15, 23, 42, 0.72), rgba(15, 23, 42, 0.72)), url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1400&q=80') center/cover no-repeat;">
-    <div class="col-lg-8 py-3">
-        <span class="badge bg-warning text-dark mb-2">Restaurante &amp; Gestión Integral</span>
-        <h1 class="display-5 fw-bold">Sabor Andino</h1>
-        <p class="lead mb-4">
-            Administra tu carta, mesas, pedidos, clientes y usuarios desde un solo panel con la calidez de nuestra cocina.
+<!-- Hero Gastronómico Andino Gourmet -->
+<section class="sa-hero p-4 p-md-5 mb-5">
+    <div class="col-lg-8 py-3 py-md-4 position-relative">
+        <span class="sa-hero-badge mb-3">
+            <i class="bi bi-stars"></i>Alta Cocina Andina · Tradición Peruana
+        </span>
+        <h1 class="mb-3">
+            El alma de los Andes en cada <span class="text-gold">bocado</span>
+        </h1>
+        <p class="sa-hero-lead mb-4">
+            Descubre sabores ancestrales reinterpretados con técnicas contemporáneas. Ingredientes frescos de nuestra sierra, costa y selva preparados al momento para tu mesa o a domicilio.
         </p>
-        <div class="d-flex flex-wrap gap-2">
-            <a asp-controller="Pedidos" asp-action="Index" class="btn btn-primary btn-lg">Ver Pedidos</a>
-            <a asp-controller="Platos" asp-action="Index" class="btn btn-outline-light btn-lg">Explorar Platos</a>
-            <a asp-controller="Account" asp-action="Login" class="btn btn-warning btn-lg text-dark fw-semibold">Login</a>
+        <div class="d-flex flex-wrap gap-3">
+            <a asp-controller="Carta" asp-action="Index" class="btn btn-primary btn-lg px-4 py-2">
+                <i class="bi bi-book-half me-2"></i>Ver la Carta
+            </a>
+            <a asp-controller="Nosotros" asp-action="SobreNosotros" class="btn btn-outline-light btn-lg px-4 py-2">
+                <i class="bi bi-compass me-2"></i>Nuestra Historia
+            </a>
         </div>
     </div>
-</div>
+</section>
 
-<!-- Galería Visual del Restaurante -->
-<div class="mb-5">
-    <h3 class="mb-3">Nuestro Ambiente y Especialidades</h3>
-    <div class="row g-3">
-     
+<!-- Franja de 3 Diferenciales -->
+<section class="sa-feature-strip mb-5">
+    <div class="row g-4">
         <div class="col-md-4">
-            <div class="card h-100 shadow-sm border-0">
-                <img src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80"
-                     class="card-img-top" style="height: 200px; object-fit: cover;" alt="Platos principales">
-                <div class="card-body">
-                    <h5 class="card-title">Carta y Categorías</h5>
-                    <p class="card-text text-muted small">Organiza tus platos por categoría, precios y disponibilidad.</p>
+            <div class="d-flex align-items-start gap-3">
+                <div class="sa-feature-icon" aria-hidden="true">
+                    <i class="bi bi-flower1"></i>
+                </div>
+                <div>
+                    <h5 class="mb-1 fw-bold" style="font-family: var(--sa-font-sans); font-size: 1rem;">Ingredientes de Origen</h5>
+                    <p class="small text-muted mb-0">Productos seleccionados directamente de productores andinos, ajíes peruanos y hierbas frescas.</p>
                 </div>
             </div>
         </div>
         <div class="col-md-4">
-            <div class="card h-100 shadow-sm border-0">
-                <img src="https://images.unsplash.com/photo-1552566626-52f8b828add9?auto=format&fit=crop&w=800&q=80"
-                     class="card-img-top" style="height: 200px; object-fit: cover;" alt="Servicio y comandas">
-                <div class="card-body">
-                    <h5 class="card-title">Comandas y Detalle</h5>
-                    <p class="card-text text-muted small">Registra pedidos, detalle de consumo, clientes y accesos.</p>
+            <div class="d-flex align-items-start gap-3">
+                <div class="sa-feature-icon" aria-hidden="true">
+                    <i class="bi bi-fire"></i>
+                </div>
+                <div>
+                    <h5 class="mb-1 fw-bold" style="font-family: var(--sa-font-sans); font-size: 1rem;">Cocina al Momento</h5>
+                    <p class="small text-muted mb-0">Cada plato se prepara al instante respetando el fuego, el punto exacto y la sazón tradicional.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="d-flex align-items-start gap-3">
+                <div class="sa-feature-icon" aria-hidden="true">
+                    <i class="bi bi-bag-check"></i>
+                </div>
+                <div>
+                    <h5 class="mb-1 fw-bold" style="font-family: var(--sa-font-sans); font-size: 1rem;">Pedido Online Ágil</h5>
+                    <p class="small text-muted mb-0">Explora nuestra carta, arma tu carrito y recibe tus platos favoritos con total comodidad.</p>
                 </div>
             </div>
         </div>
     </div>
-</div>
+</section>
 
-<!-- Accesos a Todos los Modelos -->
+<!-- Especialidades y Platos Destacados -->
+<section class="mb-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+        <div>
+            <span class="sa-eyebrow"><i class="bi bi-award"></i>Selección del Chef</span>
+            <h2 class="mt-1 mb-0">Nuestras Especialidades</h2>
+        </div>
+        <a asp-controller="Carta" asp-action="Index" class="btn btn-outline-gold btn-sm px-3">
+            Explorar carta completa <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card h-100 sa-card-hover overflow-hidden">
+                <div class="sa-dish-img-wrap">
+                    <img src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=900&q=80"
+                         alt="Cortes y fondos a la brasa" />
+                </div>
+                <div class="card-body d-flex flex-column p-4">
+                    <span class="badge sa-badge-gold align-self-start mb-2">Platos de Fondo</span>
+                    <h5 class="card-title mb-2">Fondos de Tradición</h5>
+                    <p class="card-text text-muted small mb-4">
+                        Recetas emblemáticas cocinadas a fuego lento con chicha de jora, ají panca y guarniciones andinas.
+                    </p>
+                    <a asp-controller="Carta" asp-action="Index" class="btn btn-outline-gold btn-sm mt-auto align-self-start">
+                        Descubrir platos <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100 sa-card-hover overflow-hidden">
+                <div class="sa-dish-img-wrap">
+                    <img src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=900&q=80"
+                         alt="Entradas y piqueos peruanos" />
+                </div>
+                <div class="card-body d-flex flex-column p-4">
+                    <span class="badge sa-badge-gold align-self-start mb-2">Entradas &amp; Piqueos</span>
+                    <h5 class="card-title mb-2">Sabores para Compartir</h5>
+                    <p class="card-text text-muted small mb-4">
+                        Causas artesanales, anticuchos al carbón y entradas frescas que despiertan el apetito desde el inicio.
+                    </p>
+                    <a asp-controller="Carta" asp-action="Index" class="btn btn-outline-gold btn-sm mt-auto align-self-start">
+                        Ver entradas <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100 sa-card-hover overflow-hidden">
+                <div class="sa-dish-img-wrap">
+                    <img src="https://images.unsplash.com/photo-1552566626-52f8b828add9?auto=format&fit=crop&w=900&q=80"
+                         alt="Ambiente y experiencia Sabor Andino" />
+                </div>
+                <div class="card-body d-flex flex-column p-4">
+                    <span class="badge sa-badge-gold align-self-start mb-2">Experiencia</span>
+                    <h5 class="card-title mb-2">Hospitalidad Andina</h5>
+                    <p class="card-text text-muted small mb-4">
+                        Un salón íntimo y cálido pensado para celebrar en familia, disfrutar con amigos o pedir desde casa.
+                    </p>
+                    <a asp-controller="Nosotros" asp-action="Ubicacion" class="btn btn-outline-gold btn-sm mt-auto align-self-start">
+                        Cómo llegar <i class="bi bi-geo-alt ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Accesos a Módulos del Sistema (solo Administrador) -->
 @if (User.IsInRole("Administrador"))
 {
-    <div>
-        <h3 class="mb-3">Módulos del Sistema</h3>
+    <section class="pt-3">
+        <div class="sa-page-header">
+            <div>
+                <span class="sa-eyebrow"><i class="bi bi-shield-lock"></i>Panel de Gestión</span>
+                <h2 class="mt-1 mb-0">Módulos del Sistema</h2>
+            </div>
+        </div>
         <div class="row g-3">
             <div class="col-sm-6 col-md-4">
-                <div class="card h-100 shadow-sm">
-                    <div class="card-body">
-                        <h5 class="card-title">Categorías</h5>
-                        <p class="card-text text-muted small">Gestión de tipos de platos y bebidas.</p>
-                        <a asp-controller="Categorias" asp-action="Index" class="btn btn-outline-primary btn-sm">Ir a Categorías</a>
+                <div class="card h-100 sa-card-hover">
+                    <div class="card-body d-flex flex-column p-4">
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <i class="bi bi-tags text-gold fs-5"></i>
+                            <h5 class="card-title mb-0">Categorías</h5>
+                        </div>
+                        <p class="card-text text-muted small mb-3">Gestión de tipos de platos y bebidas.</p>
+                        <a asp-controller="Categorias" asp-action="Index" class="btn btn-outline-gold btn-sm mt-auto align-self-start">
+                            Ir a Categorías <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
                     </div>
                 </div>
             </div>
             <div class="col-sm-6 col-md-4">
-                <div class="card h-100 shadow-sm">
-                    <div class="card-body">
-                        <h5 class="card-title">Platos</h5>
-                        <p class="card-text text-muted small">Catálogo de platos del menú.</p>
-                        <a asp-controller="Platos" asp-action="Index" class="btn btn-outline-primary btn-sm">Ir a Platos</a>
+                <div class="card h-100 sa-card-hover">
+                    <div class="card-body d-flex flex-column p-4">
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <i class="bi bi-egg-fried text-gold fs-5"></i>
+                            <h5 class="card-title mb-0">Platos</h5>
+                        </div>
+                        <p class="card-text text-muted small mb-3">Catálogo de platos del menú, precios y stock.</p>
+                        <a asp-controller="Platos" asp-action="Index" class="btn btn-outline-gold btn-sm mt-auto align-self-start">
+                            Ir a Platos <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
                     </div>
                 </div>
             </div>
             <div class="col-sm-6 col-md-4">
-                <div class="card h-100 shadow-sm">
-                    <div class="card-body">
-                        <h5 class="card-title">Pedidos</h5>
-                        <p class="card-text text-muted small">Órdenes registradas y seguimiento de pedidos de clientes.</p>
-                        <a asp-controller="Pedidos" asp-action="Index" class="btn btn-outline-primary btn-sm">Ir a Pedidos</a>
+                <div class="card h-100 sa-card-hover">
+                    <div class="card-body d-flex flex-column p-4">
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <i class="bi bi-bag-check text-gold fs-5"></i>
+                            <h5 class="card-title mb-0">Pedidos</h5>
+                        </div>
+                        <p class="card-text text-muted small mb-3">Órdenes registradas y seguimiento de pedidos de clientes.</p>
+                        <a asp-controller="Pedidos" asp-action="Index" class="btn btn-outline-gold btn-sm mt-auto align-self-start">
+                            Ir a Pedidos <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
                     </div>
                 </div>
             </div>
             <div class="col-sm-6 col-md-4">
-                <div class="card h-100 shadow-sm">
-                    <div class="card-body">
-                        <h5 class="card-title">Detalle Pedidos</h5>
-                        <p class="card-text text-muted small">Cantidades, precios y subtotales por pedido.</p>
-                        <a asp-controller="DetallePedidos" asp-action="Index" class="btn btn-outline-primary btn-sm">Ir a Detalle</a>
+                <div class="card h-100 sa-card-hover">
+                    <div class="card-body d-flex flex-column p-4">
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <i class="bi bi-receipt-cutoff text-gold fs-5"></i>
+                            <h5 class="card-title mb-0">Detalle Pedidos</h5>
+                        </div>
+                        <p class="card-text text-muted small mb-3">Cantidades, precios, estados y subtotales por pedido.</p>
+                        <a asp-controller="DetallePedidos" asp-action="Index" class="btn btn-outline-gold btn-sm mt-auto align-self-start">
+                            Ir a Detalle <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
                     </div>
                 </div>
             </div>
             <div class="col-sm-6 col-md-4">
-                <div class="card h-100 shadow-sm">
-                    <div class="card-body">
-                        <h5 class="card-title">Clientes</h5>
-                        <p class="card-text text-muted small">Registro y datos de clientes.</p>
-                        <a asp-controller="Clientes" asp-action="Index" class="btn btn-outline-primary btn-sm">Ir a Clientes</a>
+                <div class="card h-100 sa-card-hover">
+                    <div class="card-body d-flex flex-column p-4">
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <i class="bi bi-people text-gold fs-5"></i>
+                            <h5 class="card-title mb-0">Clientes</h5>
+                        </div>
+                        <p class="card-text text-muted small mb-3">Registro y administración de clientes.</p>
+                        <a asp-controller="Clientes" asp-action="Index" class="btn btn-outline-gold btn-sm mt-auto align-self-start">
+                            Ir a Clientes <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
                     </div>
                 </div>
             </div>
             <div class="col-sm-6 col-md-4">
-                <div class="card h-100 shadow-sm">
-                    <div class="card-body">
-                        <h5 class="card-title">Usuarios</h5>
-                        <p class="card-text text-muted small">Cuentas del personal del sistema.</p>
-                        <a asp-controller="Usuario" asp-action="Index" class="btn btn-outline-primary btn-sm">Ir a Usuarios</a>
+                <div class="card h-100 sa-card-hover">
+                    <div class="card-body d-flex flex-column p-4">
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <i class="bi bi-person-badge text-gold fs-5"></i>
+                            <h5 class="card-title mb-0">Usuarios</h5>
+                        </div>
+                        <p class="card-text text-muted small mb-3">Cuentas y roles del personal del sistema.</p>
+                        <a asp-controller="Usuario" asp-action="Index" class="btn btn-outline-gold btn-sm mt-auto align-self-start">
+                            Ir a Usuarios <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
-
+    </section>
 }

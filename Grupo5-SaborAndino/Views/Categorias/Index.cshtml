@@ -4,67 +4,69 @@
     ViewData["Title"] = "Categorías";
 }
 
-<div class="card shadow-sm border-0">
-    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center py-3">
-        <h4 class="mb-0"><i class="bi bi-tags me-2"></i>Gestión de Categorías</h4>
-        <a asp-action="Crear" class="btn btn-light btn-sm fw-semibold">
-            <i class="bi bi-plus-circle me-1"></i>Nueva Categoría
-        </a>
+<div class="sa-page-header">
+    <div>
+        <span class="sa-eyebrow"><i class="bi bi-tags"></i>Administración · Carta</span>
+        <h1 class="h2 mt-1 mb-0">Gestión de Categorías</h1>
     </div>
-    <div class="card-body">
-        @if (TempData["Mensaje"] != null)
-        {
-            var tipo = TempData["TipoMensaje"] ?? "success";
-            <div class="alert alert-@tipo alert-dismissible fade show" role="alert">
-                @TempData["Mensaje"]
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
-            </div>
-        }
+    <a asp-action="Crear" class="btn btn-primary px-3">
+        <i class="bi bi-plus-lg me-1"></i>Nueva Categoría
+    </a>
+</div>
 
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
+@if (TempData["Mensaje"] != null)
+{
+    var tipo = TempData["TipoMensaje"] ?? "success";
+    <div class="alert alert-@tipo alert-dismissible fade show mb-4" role="alert">
+        @TempData["Mensaje"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+}
+
+<div class="sa-table-wrap">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre de Categoría</th>
+                    <th>Descripción</th>
+                    <th>Estado</th>
+                    <th class="text-center">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
                     <tr>
-                        <th>ID</th>
-                        <th>Nombre de Categoría</th>
-                        <th>Descripción</th>
-                        <th>Estado</th>
-                        <th class="text-center">Acciones</th>
+                        <td class="text-muted">#@item.IdCategoria</td>
+                        <td class="fw-semibold">@item.NombreCategoria</td>
+                        <td class="text-muted">@(string.IsNullOrWhiteSpace(item.Descripcion) ? "-" : item.Descripcion)</td>
+                        <td>
+                            @if (item.Estado)
+                            {
+                                <span class="badge sa-badge-success">Activo</span>
+                            }
+                            else
+                            {
+                                <span class="badge sa-badge-muted">Inactivo</span>
+                            }
+                        </td>
+                        <td class="text-center text-nowrap">
+                            <a asp-action="Editar" asp-route-id="@item.IdCategoria" class="btn btn-warning btn-sm me-1">
+                                <i class="bi bi-pencil-square me-1"></i>Editar
+                            </a>
+                            <form asp-action="Eliminar" asp-route-id="@item.IdCategoria" method="post" class="d-inline"
+                                  onsubmit="return confirm('¿Está seguro de eliminar la categoría @item.NombreCategoria?');">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-outline-danger btn-sm">
+                                    <i class="bi bi-trash me-1"></i>Eliminar
+                                </button>
+                            </form>
+                        </td>
                     </tr>
-                </thead>
-                <tbody>
-                    @foreach (var item in Model)
-                    {
-                        <tr>
-                            <td>@item.IdCategoria</td>
-                            <td class="fw-semibold">@item.NombreCategoria</td>
-                            <td>@(string.IsNullOrWhiteSpace(item.Descripcion) ? "-" : item.Descripcion)</td>
-                            <td>
-                                @if (item.Estado)
-                                {
-                                    <span class="badge bg-success">Activo</span>
-                                }
-                                else
-                                {
-                                    <span class="badge bg-secondary">Inactivo</span>
-                                }
-                            </td>
-                            <td class="text-center">
-                                <a asp-action="Editar" asp-route-id="@item.IdCategoria" class="btn btn-warning btn-sm me-1">
-                                    <i class="bi bi-pencil-square"></i> Editar
-                                </a>
-                                <form asp-action="Eliminar" asp-route-id="@item.IdCategoria" method="post" class="d-inline"
-                                      onsubmit="return confirm('¿Está seguro de eliminar la categoría @item.NombreCategoria?');">
-                                    @Html.AntiForgeryToken()
-                                    <button type="submit" class="btn btn-danger btn-sm">
-                                        <i class="bi bi-trash"></i> Eliminar
-                                    </button>
-                                </form>
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
+                }
+            </tbody>
+        </table>
     </div>
 </div>

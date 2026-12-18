@@ -1,69 +1,106 @@
 ﻿@model List<Pedido>
 @{
     ViewData["Title"] = "Pedidos";
- 
 }
 
-<h2 class="mb-3">Mis pedidos</h2>
+<div class="sa-page-header">
+    <div>
+        <span class="sa-eyebrow"><i class="bi bi-receipt"></i>Historial</span>
+        <h1 class="h2 mt-1 mb-0">Mis Pedidos</h1>
+    </div>
+    <a asp-controller="Carta" asp-action="Index" class="btn btn-primary btn-sm px-3">
+        <i class="bi bi-plus-lg me-1"></i>Nuevo pedido
+    </a>
+</div>
+
 @if (TempData["Mensaje"] != null)
 {
-    <div class="alert alert-@(TempData["TipoMensaje"] ?? "info")">@TempData["Mensaje"]</div>
+    <div class="alert alert-@(TempData["TipoMensaje"] ?? "info") mb-4">@TempData["Mensaje"]</div>
 }
 
 @if (Model.Count == 0)
 {
-    <div class="alert alert-info">Aún no hay pedidos.</div>
-    <a asp-controller="Carta" asp-action="Index" class="btn btn-primary">Ver la carta</a>
+    <div class="card text-center py-5 px-4">
+        <div class="card-body">
+            <div class="sa-feature-icon mx-auto mb-3" style="width: 64px; height: 64px; font-size: 1.8rem;">
+                <i class="bi bi-receipt-cutoff"></i>
+            </div>
+            <h4 class="mb-2">Aún no tienes pedidos</h4>
+            <p class="text-muted mb-4">Cuando realices un pedido podrás seguir su estado y detalle desde aquí.</p>
+            <a asp-controller="Carta" asp-action="Index" class="btn btn-primary px-4">
+                <i class="bi bi-book-half me-2"></i>Ver la carta
+            </a>
+        </div>
+    </div>
 }
 
 @foreach (var p in Model)
 {
     var color = p.EstadoPedido switch
     {
-        "Pendiente" => "bg-warning text-dark",
-        "En Preparación" => "bg-info text-dark",
-        "Entregado" => "bg-primary",
-        "Pagado" => "bg-success",
-        _ => "bg-secondary"
+        "Pendiente" => "sa-badge-warning",
+        "En Preparación" => "sa-badge-info",
+        "Entregado" => "sa-badge-gold",
+        "Pagado" => "sa-badge-success",
+        _ => "sa-badge-muted"
     };
 
-    <div class="card mb-3 shadow-sm">
-        <div class="card-header d-flex justify-content-between align-items-center">
-            <span>
-                <strong>Pedido #@p.IdPedido</strong>
-                <span class="text-muted ms-2">@p.FechaPedido.ToString("dd/MM/yyyy HH:mm")</span>
-              
-            </span>
-            <span class="badge @color">@p.EstadoPedido</span>
+    <div class="card mb-4 sa-card-hover">
+        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2 py-3 px-4">
+            <div class="d-flex flex-wrap align-items-center gap-3">
+                <strong class="fs-6"><i class="bi bi-hash text-gold"></i>Pedido @p.IdPedido</strong>
+                <span class="text-muted small">
+                    <i class="bi bi-calendar3 me-1"></i>@p.FechaPedido.ToString("dd/MM/yyyy HH:mm")
+                </span>
+            </div>
+            <span class="badge @color px-3 py-2">@p.EstadoPedido</span>
         </div>
-        <div class="card-body">
-            <p class="mb-2 small text-muted">
-                Entrega: @(p.DireccionEntrega ?? "-") · Tel: @(p.TelefonoContacto ?? "-")
+        <div class="card-body p-4">
+            <p class="mb-3 small text-muted">
+                <i class="bi bi-geo-alt text-gold me-1"></i><strong>Entrega:</strong> @(p.DireccionEntrega ?? "-")
+                <span class="mx-2">·</span>
+                <i class="bi bi-telephone text-gold me-1"></i><strong>Tel:</strong> @(p.TelefonoContacto ?? "-")
             </p>
-            <table class="table table-sm mb-2">
-                <thead>
-                    <tr><th>Plato</th><th class="text-center">Cant.</th><th class="text-end">Precio</th><th class="text-end">Subtotal</th></tr>
-                </thead>
-                <tbody>
-                    @foreach (var d in p.DetallePedidos)
-                    {
+            <div class="table-responsive rounded-3 border" style="border-color: var(--sa-border) !important;">
+                <table class="table table-sm mb-0">
+                    <thead>
                         <tr>
-                            <td>@d.IdPlatoNavigation.NombrePlato</td>
-                            <td class="text-center">@d.Cantidad</td>
-                            <td class="text-end">S/ @d.PrecioUnitario.ToString("0.00")</td>
-                            <td class="text-end">S/ @((d.Cantidad * d.PrecioUnitario).ToString("0.00"))</td>
+                            <th>Plato</th>
+                            <th class="text-center">Cant.</th>
+                            <th class="text-end">Precio</th>
+                            <th class="text-end">Subtotal</th>
                         </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var d in p.DetallePedidos)
+                        {
+                            <tr>
+                                <td class="fw-medium">@d.IdPlatoNavigation.NombrePlato</td>
+                                <td class="text-center">@d.Cantidad</td>
+                                <td class="text-end text-muted">S/ @d.PrecioUnitario.ToString("0.00")</td>
+                                <td class="text-end fw-semibold">S/ @((d.Cantidad * d.PrecioUnitario).ToString("0.00"))</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 pt-2">
+                <div>
+                    @if (p.EstadoPedido == "Pendiente")
+                    {
+                        <form asp-action="Cancelar" asp-route-id="@p.IdPedido" method="post"
+                              onsubmit="return confirm('¿Cancelar el pedido #@p.IdPedido?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                <i class="bi bi-x-circle me-1"></i>Cancelar pedido
+                            </button>
+                        </form>
                     }
-                </tbody>
-            </table>
-            <div class="text-end fw-bold">Total: S/ @p.Total.ToString("0.00")</div>
-            @if (p.EstadoPedido == "Pendiente")
-            {
-                <form asp-action="Cancelar" asp-route-id="@p.IdPedido" method="post" class="text-end mt-2"
-                      onsubmit="return confirm('¿Cancelar el pedido #@p.IdPedido?');">
-                    <button type="submit" class="btn btn-sm btn-outline-danger">Cancelar pedido</button>
-                </form>
-            }
+                </div>
+                <div class="fs-5 fw-bold">
+                    <span class="small text-muted fw-normal me-2">Total:</span>
+                    <span class="sa-price">S/ @p.Total.ToString("0.00")</span>
+                </div>
+            </div>
         </div>
     </div>
 }

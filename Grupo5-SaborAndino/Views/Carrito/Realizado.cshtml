@@ -3,9 +3,43 @@
     ViewData["Title"] = "Pedido realizado";
 }
 
-<div class="alert alert-success">
-    <h4>¡Pedido #@Model.IdPedido realizado!</h4>
-    <p>Total: S/ @Model.Total.ToString("0.00") · Estado: @Model.EstadoPedido</p>
-    <p>Lo llevaremos a: @Model.DireccionEntrega</p>
+<div class="row justify-content-center my-4">
+    <div class="col-md-8 col-lg-6">
+        <div class="card text-center p-4 p-md-5">
+            <div class="card-body">
+                <div class="sa-feature-icon mx-auto mb-3" style="width: 68px; height: 68px; font-size: 2rem; border-color: rgba(88, 185, 134, 0.45); background: rgba(88, 185, 134, 0.14); color: #7EE0AC;">
+                    <i class="bi bi-check-lg"></i>
+                </div>
+                <span class="sa-eyebrow mb-2">Confirmación</span>
+                <h2 class="mb-3">¡Pedido #@Model.IdPedido realizado!</h2>
+                <p class="text-muted mb-4">
+                    Hemos recibido tu orden y pronto comenzaremos a prepararla con todo el sabor de nuestra cocina.
+                </p>
+
+                <div class="rounded-3 p-3 mb-4 text-start" style="background: var(--sa-input-bg); border: 1px solid var(--sa-border);">
+                    <div class="d-flex justify-content-between py-1">
+                        <span class="text-muted small">Total:</span>
+                        <span class="sa-price">S/ @Model.Total.ToString("0.00")</span>
+                    </div>
+                    <div class="d-flex justify-content-between py-1">
+                        <span class="text-muted small">Estado:</span>
+                        <span class="badge sa-badge-gold">@Model.EstadoPedido</span>
+                    </div>
+                    <div class="d-flex justify-content-between py-1">
+                        <span class="text-muted small">Entrega en:</span>
+                        <span class="small fw-medium text-end">@Model.DireccionEntrega</span>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-center flex-wrap gap-2">
+                    <a asp-controller="Carta" asp-action="Index" class="btn btn-primary px-4">
+                        <i class="bi bi-book-half me-2"></i>Volver a la carta
+                    </a>
+                    <a asp-controller="Pedidos" asp-action="Index" class="btn btn-outline-gold px-4">
+                        <i class="bi bi-receipt me-2"></i>Ver mis pedidos
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
-<a asp-controller="Carta" asp-action="Index" class="btn btn-primary">Volver a la carta</a>

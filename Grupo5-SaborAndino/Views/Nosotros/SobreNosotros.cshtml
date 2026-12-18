@@ -2,80 +2,112 @@
     ViewData["Title"] = "Sobre nosotros";
 }
 
-<section class="sa-page-hero sa-about-hero">
-    <div class="sa-hero-content">
-        <span class="sa-eyebrow">Tradición • Sabor • Cultura</span>
-        <h1>Sobre nosotros</h1>
-        <p>En Sabor Andino celebramos la riqueza de la cocina peruana y el valor de compartir alrededor de una buena mesa.</p>
+<section class="sa-about-hero p-4 p-md-5 mb-5">
+    <div class="col-lg-8 py-2">
+        <span class="sa-hero-badge mb-3">
+            <i class="bi bi-compass"></i>Tradición · Sabor · Cultura
+        </span>
+        <h1 class="display-5 fw-bold mb-3">Sobre Nosotros</h1>
+        <p class="sa-hero-lead mb-0">
+            En Sabor Andino celebramos la riqueza de la cocina peruana y el valor de compartir alrededor de una buena mesa.
+        </p>
     </div>
 </section>
 
-<section class="container sa-section">
+<section class="mb-5">
     <div class="row align-items-center g-4 g-lg-5">
         <div class="col-lg-6">
-            <img class="img-fluid sa-feature-image"
-                 src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1200&q=85"
-                 alt="Ambiente acogedor de un restaurante" />
+            <div class="rounded-4 overflow-hidden border" style="border-color: var(--sa-border-strong) !important; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);">
+                <img class="img-fluid w-100"
+                     style="height: 380px; object-fit: cover;"
+                     src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1200&q=85"
+                     alt="Ambiente acogedor de Sabor Andino" />
+            </div>
         </div>
         <div class="col-lg-6">
-            <span class="sa-kicker">Nuestra esencia</span>
-            <h2>Una experiencia que reúne lo mejor de nuestra gastronomía</h2>
-            <p class="sa-copy">Sabor Andino es un espacio dedicado a compartir la cocina peruana en un ambiente cálido y cercano. Nuestra propuesta toma como inspiración los sabores, ingredientes y costumbres de las distintas regiones del Perú.</p>
-            <p class="sa-copy">Buscamos que cada visita sea una oportunidad para disfrutar, compartir y descubrir preparaciones hechas con dedicación.</p>
+            <span class="sa-eyebrow"><i class="bi bi-stars"></i>Nuestra esencia</span>
+            <h2 class="mt-2 mb-3">Una experiencia que reúne lo mejor de nuestra gastronomía</h2>
+            <p class="text-muted mb-3" style="line-height: 1.85;">
+                Sabor Andino es un espacio dedicado a compartir la cocina peruana en un ambiente cálido y contemporáneo. Nuestra propuesta toma como inspiración los sabores, ingredientes y costumbres de las distintas regiones del Perú.
+            </p>
+            <p class="text-muted mb-4" style="line-height: 1.85;">
+                Buscamos que cada visita y cada pedido sea una oportunidad para disfrutar, compartir y descubrir preparaciones hechas con dedicación y respeto por el producto local.
+            </p>
+            <a asp-controller="Carta" asp-action="Index" class="btn btn-primary px-4">
+                <i class="bi bi-book-half me-2"></i>Explorar la Carta
+            </a>
         </div>
     </div>
 </section>
 
-<section class="sa-values">
-    <div class="container py-5">
-        <div class="text-center mb-4">
-            <span class="sa-kicker">Lo que nos representa</span>
-            <h2 class="mb-2">Nuestra identidad</h2>
-            <p class="text-muted mb-0">Los principios que guían nuestra atención y nuestro servicio.</p>
+<section class="mb-5">
+    <div class="text-center mb-4">
+        <span class="sa-eyebrow"><i class="bi bi-award"></i>Lo que nos representa</span>
+        <h2 class="mt-1 mb-2">Nuestra Identidad</h2>
+        <p class="text-muted mb-0">Los principios que guían nuestra cocina, nuestra atención y nuestro servicio.</p>
+    </div>
+    <div class="row g-4">
+        <div class="col-md-4">
+            <article class="card h-100 sa-card-hover p-4">
+                <div class="sa-feature-icon mb-3" aria-hidden="true">
+                    <i class="bi bi-fire"></i>
+                </div>
+                <h4 class="h5 mb-2">Nuestra Misión</h4>
+                <p class="text-muted small mb-0" style="line-height: 1.75;">
+                    Ofrecer una experiencia gastronómica memorable, con platos inspirados en la tradición peruana y una atención cordial.
+                </p>
+            </article>
         </div>
-        <div class="row g-4">
-            <div class="col-md-4">
-                <article class="sa-value-card h-100">
-                    <div class="sa-value-icon" aria-hidden="true">🍲</div>
-                    <h3>Nuestra misión</h3>
-                    <p>Ofrecer una experiencia gastronómica agradable, con platos inspirados en la tradición peruana y una atención cordial.</p>
-                </article>
-            </div>
-            <div class="col-md-4">
-                <article class="sa-value-card h-100">
-                    <div class="sa-value-icon" aria-hidden="true">⛰️</div>
-                    <h3>Nuestra visión</h3>
-                    <p>Ser un restaurante reconocido por valorar la diversidad de la cocina peruana y crear momentos especiales para nuestros visitantes.</p>
-                </article>
-            </div>
-            <div class="col-md-4">
-                <article class="sa-value-card h-100">
-                    <div class="sa-value-icon" aria-hidden="true">🤝</div>
-                    <h3>Nuestros valores</h3>
-                    <p>Calidad, respeto, responsabilidad, trabajo en equipo y compromiso con la satisfacción de cada cliente.</p>
-                </article>
-            </div>
+        <div class="col-md-4">
+            <article class="card h-100 sa-card-hover p-4">
+                <div class="sa-feature-icon mb-3" aria-hidden="true">
+                    <i class="bi bi-sun"></i>
+                </div>
+                <h4 class="h5 mb-2">Nuestra Visión</h4>
+                <p class="text-muted small mb-0" style="line-height: 1.75;">
+                    Ser un restaurante reconocido por valorar la diversidad de la cocina peruana y crear momentos especiales para nuestros visitantes.
+                </p>
+            </article>
+        </div>
+        <div class="col-md-4">
+            <article class="card h-100 sa-card-hover p-4">
+                <div class="sa-feature-icon mb-3" aria-hidden="true">
+                    <i class="bi bi-heart"></i>
+                </div>
+                <h4 class="h5 mb-2">Nuestros Valores</h4>
+                <p class="text-muted small mb-0" style="line-height: 1.75;">
+                    Calidad, respeto, responsabilidad, trabajo en equipo y compromiso permanente con la satisfacción de cada cliente.
+                </p>
+            </article>
         </div>
     </div>
 </section>
 
-<section class="container sa-section sa-closing">
-    <div>
-        <span class="sa-kicker">Te esperamos</span>
-        <h2>Comparte el sabor de nuestra tierra</h2>
-        <p class="sa-copy mb-0">Gracias por visitar Sabor Andino. Será un gusto recibirte y compartir contigo nuestra pasión por la gastronomía.</p>
+<section class="card p-4 p-md-5">
+    <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-4">
+        <div>
+            <span class="sa-eyebrow"><i class="bi bi-geo-alt"></i>Te esperamos</span>
+            <h2 class="mt-1 mb-2">Comparte el sabor de nuestra tierra</h2>
+            <p class="text-muted mb-0">
+                Gracias por visitar Sabor Andino. Será un gusto recibirte y compartir contigo nuestra pasión por la gastronomía peruana.
+            </p>
+        </div>
+        <a asp-controller="Nosotros" asp-action="Ubicacion" class="btn btn-primary btn-lg px-4 flex-shrink-0">
+            <i class="bi bi-map me-2"></i>Ver ubicación
+        </a>
     </div>
-    <a asp-controller="Nosotros" asp-action="Ubicacion" class="btn sa-primary-btn">Ver ubicación</a>
 </section>
 
 <style>
-    .sa-page-hero{min-height:310px;display:flex;align-items:center;padding:3.5rem clamp(1.5rem,6vw,5rem);border-radius:18px;overflow:hidden;background:linear-gradient(90deg,rgba(24,30,22,.88),rgba(24,30,22,.28)),url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1800&q=85') center/cover;color:#fff}
-    .sa-hero-content{max-width:650px}.sa-eyebrow,.sa-kicker{font-size:.78rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#b77935}
-    .sa-page-hero .sa-eyebrow{color:#f4c27a}.sa-page-hero h1{font-size:clamp(2.4rem,5vw,4rem);font-weight:800;margin:.7rem 0}.sa-page-hero p{font-size:1.12rem;line-height:1.7;margin:0}
-    .sa-section{padding-top:4rem;padding-bottom:4rem}.sa-feature-image{width:100%;height:370px;object-fit:cover;border-radius:16px;box-shadow:0 15px 35px rgba(0,0,0,.12)}
-    .sa-section h2,.sa-values h2{font-weight:800;color:#292d25;font-size:clamp(1.8rem,3vw,2.5rem);margin:.5rem 0 1rem}.sa-copy{color:#62665e;line-height:1.85}
-    .sa-values{background:#f7f4ee}.sa-value-card{background:#fff;padding:2rem;border-radius:15px;box-shadow:0 8px 25px rgba(40,35,25,.06);border:1px solid #eee8dc}
-    .sa-value-icon{font-size:2rem;margin-bottom:1rem}.sa-value-card h3{font-size:1.2rem;font-weight:750;color:#33382e}.sa-value-card p{color:#666b62;line-height:1.75;margin-bottom:0}
-    .sa-closing{display:flex;align-items:center;justify-content:space-between;gap:2rem}.sa-primary-btn{background:#9b5b27;color:#fff;padding:.8rem 1.35rem;border-radius:8px;font-weight:700}.sa-primary-btn:hover{background:#78431d;color:#fff}
-    @@media(max-width:767px){.sa-page-hero{min-height:270px}.sa-feature-image{height:260px}.sa-closing{align-items:flex-start;flex-direction:column}}
+    .sa-about-hero {
+        min-height: 310px;
+        display: flex;
+        align-items: center;
+        border-radius: 1.25rem;
+        border: 1px solid var(--sa-border-strong);
+        background:
+            linear-gradient(95deg, rgba(16, 14, 12, 0.92) 0%, rgba(21, 19, 17, 0.72) 60%, rgba(21, 19, 17, 0.35) 100%),
+            url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1800&q=85') center/cover no-repeat;
+        box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+    }
 </style>
