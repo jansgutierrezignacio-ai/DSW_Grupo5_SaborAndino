@@ -32,7 +32,7 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
-<body>
+<body class="d-flex flex-column min-vh-100">
     <header class="site-header">
         <nav class="navbar navbar-expand-lg bg-white border-bottom">
             <div class="container">
@@ -43,8 +43,8 @@
 
                 @* Carrito: siempre visible (también en celular). En escritorio va a la derecha del todo *@
                 <a asp-controller="Carrito" asp-action="Index"
-                   class="btn btn-light border btn-cart ms-auto me-2 ms-lg-0 me-lg-0 order-lg-3 @Activo("Carrito")"
-                   title="Mi carrito" aria-label="Mi carrito">
+                       class="btn btn-light border btn-cart ms-auto me-2 ms-lg-0 me-lg-0 order-lg-3 @Activo("Carrito")"
+                       title="Mi carrito" aria-label="Mi carrito">
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
                         <path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .491.592l-1.5 8A.5.5 0 0 1 13 12H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5M5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4m7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4" />
                     </svg>
@@ -88,7 +88,7 @@
                         {
                             <li class="nav-item dropdown">
                                 <a class="nav-link dropdown-toggle @Activo("Platos", "Categorias", "Clientes", "DetallePedidos", "Usuario")"
-                                   href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                       href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                                     Administración
                                 </a>
                                 <ul class="dropdown-menu">
@@ -146,13 +146,59 @@
         </nav>
     </header>
 
-    <main class="container my-4">
+    <main class="container my-4 flex-fill">
         @RenderBody()
     </main>
 
-    <footer class="site-footer border-top py-3 text-muted">
-        <div class="container small">
-            &copy; 2026 Sabor Andino &middot; Grupo 5
+    <footer class="site-footer bg-white border-top mt-auto pt-4 pb-3 text-muted">
+        <div class="container">
+            <div class="row gy-4">
+                <div class="col-12 col-md-5">
+                    <div class="fw-semibold text-dark brand mb-2">
+                        Sabor <span class="brand-accent">Andino</span>
+                    </div>
+                    <p class="small mb-0">
+                        Cocina tradicional andina con ingredientes frescos, pedidos en línea y retiro o entrega rápida.
+                    </p>
+                </div>
+
+                <div class="col-6 col-md-3">
+                    <h6 class="text-dark fw-semibold small text-uppercase mb-2">Explorar</h6>
+                    <ul class="list-unstyled small mb-0">
+                        <li class="mb-1"><a class="text-muted text-decoration-none" asp-controller="Home" asp-action="Index">Inicio</a></li>
+                        <li class="mb-1"><a class="text-muted text-decoration-none" asp-controller="Carta" asp-action="Index">Carta</a></li>
+                        <li class="mb-1"><a class="text-muted text-decoration-none" asp-controller="Nosotros" asp-action="SobreNosotros">Sobre nosotros</a></li>
+                        <li><a class="text-muted text-decoration-none" asp-controller="Nosotros" asp-action="Ubicacion">Ubicación</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-6 col-md-4">
+                    <h6 class="text-dark fw-semibold small text-uppercase mb-2">Tu cuenta</h6>
+                    <ul class="list-unstyled small mb-0">
+                        <li class="mb-1">
+                            <a class="text-muted text-decoration-none" asp-controller="Carrito" asp-action="Index">
+                                Mi carrito@(cantidadCarrito > 0 ? $" ({cantidadCarrito})" : "")
+                            </a>
+                        </li>
+                        @if (autenticado)
+                        {
+                            <li class="mb-1"><a class="text-muted text-decoration-none" asp-controller="Pedidos" asp-action="Index">Mis pedidos</a></li>
+                        }
+                        else
+                        {
+                            <li class="mb-1"><a class="text-muted text-decoration-none" asp-controller="Account" asp-action="Login">Iniciar sesión</a></li>
+                            <li><a class="text-muted text-decoration-none" asp-controller="Account" asp-action="Registro">Crear cuenta</a></li>
+                        }
+                    </ul>
+                </div>
+            </div>
+
+            <hr class="my-3" />
+
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center small gap-2">
+                <span>&copy; @DateTime.Now.Year Sabor Andino &middot; Grupo 5</span>
+                <span>Todos los derechos reservados</span>
+            </div>
         </div>
     </footer>
 

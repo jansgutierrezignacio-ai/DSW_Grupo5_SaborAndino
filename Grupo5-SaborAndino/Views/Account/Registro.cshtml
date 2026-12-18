@@ -3,16 +3,76 @@
     ViewData["Title"] = "Registrarse";
 }
 
-<div class="col-md-5 mx-auto">
-    <h2>Registrarse</h2>
-    <form asp-action="Registro" method="post">
-        <div asp-validation-summary="All" class="text-danger"></div>
-        <div class="mb-3"><label class="form-label">Nombres</label><input asp-for="Nombres" class="form-control" /></div>
-        <div class="mb-3"><label class="form-label">Apellidos</label><input asp-for="Apellidos" class="form-control" /></div>
-        <div class="mb-3"><label class="form-label">Correo</label><input asp-for="Correo" class="form-control" /></div>
-        <div class="mb-3"><label class="form-label">Teléfono</label><input asp-for="Telefono" class="form-control" /></div>
-        <div class="mb-3"><label class="form-label">Contraseña</label><input asp-for="Clave" class="form-control" /></div>
-        <div class="mb-3"><label class="form-label">Confirmar contraseña</label><input asp-for="ConfirmarClave" class="form-control" /></div>
-        <button type="submit" class="btn btn-primary w-100">Crear cuenta</button>
-    </form>
+<div class="row justify-content-center my-4">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <div class="fw-bold fs-4 brand">
+                        Sabor <span class="brand-accent">Andino</span>
+                    </div>
+                    <h2 class="h4 fw-bold mt-2 mb-1">Crear cuenta</h2>
+                    <p class="text-muted small mb-0">Regístrate para pedir en línea y ver tus pedidos.</p>
+                </div>
+
+                <form asp-action="Registro" method="post" autocomplete="off" novalidate>
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-sm-6">
+                            <label asp-for="Nombres" class="form-label fw-semibold">Nombres</label>
+                            <input asp-for="Nombres" class="form-control" autocomplete="given-name" placeholder="Ej. Camila" />
+                            <span asp-validation-for="Nombres" class="text-danger small"></span>
+                        </div>
+                        <div class="col-sm-6">
+                            <label asp-for="Apellidos" class="form-label fw-semibold">Apellidos</label>
+                            <input asp-for="Apellidos" class="form-control" autocomplete="family-name" placeholder="Ej. Quispe" />
+                            <span asp-validation-for="Apellidos" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Telefono" class="form-label fw-semibold">Teléfono</label>
+                        <input asp-for="Telefono" type="tel" class="form-control" maxlength="15"
+                               autocomplete="off" inputmode="numeric" placeholder="Ej. 987654321" />
+                        <span asp-validation-for="Telefono" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Correo" class="form-label fw-semibold">Correo electrónico</label>
+                        <input asp-for="Correo" type="email" class="form-control"
+                               autocomplete="off" placeholder="tu@correo.com" />
+                        <span asp-validation-for="Correo" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Clave" class="form-label fw-semibold">Contraseña</label>
+                        <input asp-for="Clave" type="password" class="form-control"
+                               autocomplete="new-password" placeholder="Mínimo 6 caracteres" />
+                        <span asp-validation-for="Clave" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="ConfirmarClave" class="form-label fw-semibold">Confirmar contraseña</label>
+                        <input asp-for="ConfirmarClave" type="password" class="form-control"
+                               autocomplete="new-password" placeholder="Repite tu contraseña" />
+                        <span asp-validation-for="ConfirmarClave" class="text-danger small"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+                        Crear cuenta
+                    </button>
+
+                    <div class="text-center mt-3 small text-muted">
+                        ¿Ya tienes cuenta?
+                        <a asp-action="Login" class="fw-semibold text-decoration-none">Iniciar sesión</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
 </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
