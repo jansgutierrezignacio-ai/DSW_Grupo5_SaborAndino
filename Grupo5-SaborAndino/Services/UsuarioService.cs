@@ -39,6 +39,33 @@ namespace Grupo5_SaborAndino.Services
             return consulta.ToList();
         }
 
+        private const string RolCliente = "Cliente";
+
+        // Usuarios del sistema: Administrador, Restaurante y Repartidor (sin clientes)
+        public async Task<List<Usuario>> FiltrarPersonalAsync(string? buscar, int? idRol)
+        {
+            var lista = await FiltrarAsync(buscar, idRol);
+            return lista.Where(u => u.IdRolNavigation?.NombreRol != RolCliente).ToList();
+        }
+
+        // Clientes: cuentas creadas desde "Registrarse". estado: "activo", "inactivo" o vacío
+        public async Task<List<Usuario>> FiltrarClientesAsync(string? buscar, string? estado)
+        {
+            var lista = await FiltrarAsync(buscar, null);
+            var clientes = lista.Where(u => u.IdRolNavigation?.NombreRol == RolCliente);
+
+            if (estado == "activo") clientes = clientes.Where(u => u.Estado);
+            else if (estado == "inactivo") clientes = clientes.Where(u => !u.Estado);
+
+            return clientes.ToList();
+        }
+
+        // Roles que se pueden asignar desde Usuarios (todos menos Cliente)
+        public async Task<List<Rol>> ListarRolesPersonalAsync()
+        {
+            var roles = await _repository.ListarRolesActivosAsync();
+            return roles.Where(r => r.NombreRol != RolCliente).ToList();
+        }
         public async Task<Usuario?> ObtenerPorIdAsync(int id)
         {
             if (id <= 0) return null;
@@ -91,10 +118,10 @@ namespace Grupo5_SaborAndino.Services
             if (usuario == null)
                 return (false, "Usuario no encontrado.", "danger");
 
-            if (await _repository.TienePedidosAsync(id))
-                return (false, "No se puede eliminar el usuario porque tiene pedidos asociados. Puedes desactivarlo desde Editar.", "warning");
+            if (await _repository.TienePedidosEnCursoAsync(id))
+                return (false, "No se puede eliminar el usuario porque tiene pedidos en curso. Espera a que se completen o se cancelen.", "warning");
 
-            await _repository.EliminarAsync(usuario);
+            await _repository.EliminarConPedidosAsync(usuario);
             return (true, "Usuario eliminado correctamente.", "success");
         }
 

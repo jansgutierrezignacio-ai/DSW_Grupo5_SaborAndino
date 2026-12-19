@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace Grupo5_SaborAndino.Controllers
 {
-    [Authorize(Roles = "Administrador")]
+    [Authorize(Roles = "Administrador,Restaurante")]
     public class PlatosController : Controller
     {
         private readonly IPlatoService _service;

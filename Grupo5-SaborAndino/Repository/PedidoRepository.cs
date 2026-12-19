@@ -96,10 +96,29 @@ namespace Grupo5_SaborAndino.Repository
 
             return consulta.OrderByDescending(p => p.FechaPedido).ToListAsync();
         }
+        public Task<List<Pedido>> ListarParaCocinaAsync() =>
+    _context.Pedidos
+        .Include(p => p.IdUsuarioNavigation)
+        .Include(p => p.DetallePedidos).ThenInclude(d => d.IdPlatoNavigation)
+        .Where(p => p.EstadoPedido == "Pendiente" || p.EstadoPedido == "En Preparación")
+        .OrderBy(p => p.FechaPedido)
+        .ToListAsync();
 
-       
+        public Task<List<Pedido>> ListarParaRepartidorAsync(int idRepartidor) =>
+    _context.Pedidos
+        .Include(p => p.IdUsuarioNavigation)
+        .Include(p => p.DetallePedidos).ThenInclude(d => d.IdPlatoNavigation)
+        .Where(p => p.EstadoPedido == "Listo"
+                 || (p.IdRepartidor == idRepartidor
+                     && (p.EstadoPedido == "En camino" || p.EstadoPedido == "Entregado")))
+        .OrderBy(p => p.FechaPedido)
+        .ToListAsync();
+
+
         public Task<Pedido?> ObtenerCompletoAsync(int idPedido) =>
             _context.Pedidos
+                .Include(p => p.IdRepartidorNavigation)
+
                 .Include(p => p.IdUsuarioNavigation)
                 .Include(p => p.DetallePedidos).ThenInclude(d => d.IdPlatoNavigation)
                 .FirstOrDefaultAsync(p => p.IdPedido == idPedido);
@@ -111,7 +130,18 @@ namespace Grupo5_SaborAndino.Repository
         }
 
         public Task GuardarCambiosAsync() => _context.SaveChangesAsync();
+        public Task<Pedido?> ObtenerSeguimientoAsync(int idPedido, int idUsuario) =>
+    _context.Pedidos
+        .Include(p => p.IdRepartidorNavigation)
+        .Include(p => p.DetallePedidos).ThenInclude(d => d.IdPlatoNavigation)
+        .FirstOrDefaultAsync(p => p.IdPedido == idPedido && p.IdUsuario == idUsuario);
 
+        public Task<List<Pedido>> ListarHistorialRepartidorAsync(int idRepartidor) =>
+            _context.Pedidos
+                .Include(p => p.IdUsuarioNavigation)
+                .Where(p => p.IdRepartidor == idRepartidor && p.EstadoPedido == "Pagado")
+                .OrderByDescending(p => p.FechaPedido)
+                .ToListAsync();
         public async Task EliminarAsync(Pedido pedido, bool restaurarStock)
         {
             using var tx = await _context.Database.BeginTransactionAsync();

@@ -20,6 +20,9 @@
     // Datos del usuario actual
     var autenticado = User.Identity?.IsAuthenticated == true;
     var esAdmin = User.IsInRole("Administrador");
+    var esRestaurante = User.IsInRole("Restaurante");
+    var esRepartidor = User.IsInRole("Repartidor");
+    var esCliente = User.IsInRole("Cliente");
     var nombreUsuario = User.Identity?.Name ?? "";
     var rolUsuario = User.FindFirstValue(ClaimTypes.Role) ?? "";
     var inicial = nombreUsuario.Length > 0 ? nombreUsuario[0].ToString().ToUpper() : "?";
@@ -55,17 +58,20 @@
                     </span>
                 </a>
 
-                @* Carrito: siempre visible (también en celular). En escritorio va a la derecha del todo *@
-                <a asp-controller="Carrito" asp-action="Index"
-                   class="btn-cart-pill ms-auto me-2 ms-lg-0 me-lg-0 order-lg-3 @Activo("Carrito")"
-                   title="Mi carrito" aria-label="Mi carrito">
-                    <i class="bi bi-bag-fill" aria-hidden="true"></i>
-                    <span class="d-none d-sm-inline">Carrito</span>
-                    @if (cantidadCarrito > 0)
-                    {
-                        <span class="cart-badge-gold">@cantidadCarrito</span>
-                    }
-                </a>
+                @* Carrito: solo para visitantes y clientes. El personal no compra *@
+                @if (!autenticado || esCliente)
+                {
+                    <a asp-controller="Carrito" asp-action="Index"
+                       class="btn-cart-pill ms-auto me-2 ms-lg-0 me-lg-0 order-lg-3 @Activo("Carrito")"
+                       title="Mi carrito" aria-label="Mi carrito">
+                        <i class="bi bi-bag-fill" aria-hidden="true"></i>
+                        <span class="d-none d-sm-inline">Carrito</span>
+                        @if (cantidadCarrito > 0)
+                        {
+                            <span class="cart-badge-gold">@cantidadCarrito</span>
+                        }
+                    </a>
+                }
 
                 <button class="navbar-toggler order-lg-1" type="button" data-bs-toggle="collapse"
                         data-bs-target="#menuPrincipal" aria-controls="menuPrincipal"
@@ -90,7 +96,7 @@
                             <a class="nav-link @ActivoAccion("Nosotros", "Ubicacion")" asp-controller="Nosotros" asp-action="Ubicacion">Ubicación</a>
                         </li>
 
-                        @if (autenticado)
+                        @if (esCliente)
                         {
                             <li class="nav-item">
                                 <a class="nav-link @Activo("Pedidos")" asp-controller="Pedidos" asp-action="Index">Mis pedidos</a>
@@ -100,11 +106,17 @@
                         @if (esAdmin)
                         {
                             <li class="nav-item dropdown">
-                                <a class="nav-link dropdown-toggle @Activo("Platos", "Categorias", "Clientes", "DetallePedidos", "Usuario")"
+                                <a class="nav-link dropdown-toggle @Activo("Panel", "Platos", "Categorias", "Clientes", "DetallePedidos", "Usuario")"
                                    href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                                     <i class="bi bi-sliders2 me-1"></i>Administración
                                 </a>
                                 <ul class="dropdown-menu">
+                                    <li>
+                                        <a class="dropdown-item" asp-controller="Panel" asp-action="Index">
+                                            <i class="bi bi-speedometer2 me-2 text-gold"></i>Panel
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
                                     <li><h6 class="dropdown-header">Carta</h6></li>
                                     <li>
                                         <a class="dropdown-item" asp-controller="Platos" asp-action="Index">
@@ -138,6 +150,31 @@
                                 </ul>
                             </li>
                         }
+
+                        @if (esRestaurante)
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle @Activo("Platos", "Categorias", "DetallePedidos", "Cocina")"
+                                   href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="bi bi-shop me-1"></i>Restaurante
+                                </a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" asp-controller="Cocina" asp-action="Index"><i class="bi bi-fire me-2 text-gold"></i>Cocina</a></li>
+                                    <li><a class="dropdown-item" asp-controller="DetallePedidos" asp-action="Index"><i class="bi bi-receipt-cutoff me-2 text-gold"></i>Pedidos</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Platos" asp-action="Index"><i class="bi bi-egg-fried me-2 text-gold"></i>Platos</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Categorias" asp-action="Index"><i class="bi bi-tags me-2 text-gold"></i>Categorías</a></li>
+                                </ul>
+                            </li>
+                        }
+
+                        @if (esRepartidor)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link @Activo("Entregas")" asp-controller="Entregas" asp-action="Index">
+                                    <i class="bi bi-bicycle me-1"></i>Mis entregas
+                                </a>
+                            </li>
+                        }
                     </ul>
 
                     @* ===== Cuenta ===== *@
@@ -160,11 +197,14 @@
                                         }
                                     </li>
                                     <li><hr class="dropdown-divider"></li>
-                                    <li>
-                                        <a class="dropdown-item" asp-controller="Pedidos" asp-action="Index">
-                                            <i class="bi bi-bag-check me-2 text-gold"></i>Mis pedidos
-                                        </a>
-                                    </li>
+                                    @if (esCliente)
+                                    {
+                                        <li>
+                                            <a class="dropdown-item" asp-controller="Pedidos" asp-action="Index">
+                                                <i class="bi bi-bag-check me-2 text-gold"></i>Mis pedidos
+                                            </a>
+                                        </li>
+                                    }
                                     <li>
                                         <form asp-controller="Account" asp-action="Logout" method="post">
                                             <button type="submit" class="dropdown-item text-danger">

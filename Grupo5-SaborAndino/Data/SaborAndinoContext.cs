@@ -107,6 +107,9 @@ public partial class SaborAndinoContext : DbContext
 
         modelBuilder.Entity<Pedido>(entity =>
         {
+            entity.HasOne(d => d.IdRepartidorNavigation).WithMany()
+    .HasForeignKey(d => d.IdRepartidor)
+    .HasConstraintName("FK_Pedido_Repartidor");
             entity.HasKey(e => e.IdPedido).HasName("PK__Pedido__9D335DC3E8EE791B");
 
             entity.ToTable("Pedido");

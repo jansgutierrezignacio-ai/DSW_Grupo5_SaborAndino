@@ -18,9 +18,10 @@ namespace Grupo5_SaborAndino.Controllers
         }
 
         // GET: /Usuario?buscar=texto&idRol=1
+        // Solo personal: Administrador, Restaurante y Repartidor
         public async Task<IActionResult> Index(string? buscar, int? idRol)
         {
-            var lista = await _service.FiltrarAsync(buscar, idRol);
+            var lista = await _service.FiltrarPersonalAsync(buscar, idRol);
 
             ViewBag.Buscar = buscar;
             ViewBag.IdRolFiltro = idRol;
@@ -69,6 +70,10 @@ namespace Grupo5_SaborAndino.Controllers
             var usuario = await _service.ObtenerPorIdAsync(id);
             if (usuario == null)
                 return NotFound();
+
+            // Los clientes se gestionan en su propio apartado
+            if (usuario.IdRolNavigation?.NombreRol == "Cliente")
+                return RedirectToAction("Editar", "Clientes", new { id });
 
             // No se envía la clave actual a la vista.
             usuario.Clave = string.Empty;
@@ -141,9 +146,10 @@ namespace Grupo5_SaborAndino.Controllers
             ModelState.Remove(nameof(Usuario.Pedidos));
         }
 
+        // El desplegable de roles no incluye "Cliente"
         private async Task CargarRolesAsync(int? idRolSeleccionado = null)
         {
-            var roles = await _service.ListarRolesActivosAsync();
+            var roles = await _service.ListarRolesPersonalAsync();
             ViewBag.Roles = new SelectList(roles, nameof(Rol.IdRol), nameof(Rol.NombreRol), idRolSeleccionado);
         }
     }

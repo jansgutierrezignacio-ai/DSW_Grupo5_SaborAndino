@@ -12,5 +12,7 @@ namespace Grupo5_SaborAndino.Repository
         Task ActualizarAsync(Usuario usuario);
         Task EliminarAsync(Usuario usuario);
         Task<List<Rol>> ListarRolesActivosAsync();
+        Task<bool> TienePedidosEnCursoAsync(int idUsuario);
+        Task EliminarConPedidosAsync(Usuario usuario);
     }
 }

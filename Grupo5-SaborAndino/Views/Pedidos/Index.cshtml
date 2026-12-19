@@ -40,10 +40,24 @@
     {
         "Pendiente" => "sa-badge-warning",
         "En Preparación" => "sa-badge-info",
+        "Listo" => "sa-badge-info",
+        "En camino" => "sa-badge-gold",
         "Entregado" => "sa-badge-gold",
         "Pagado" => "sa-badge-success",
         _ => "sa-badge-muted"
     };
+    var (icono, aviso) = p.EstadoPedido switch
+    {
+        "Pendiente" => ("bi-hourglass-split", "Recibimos tu pedido, pronto empezaremos a prepararlo."),
+        "En Preparación" => ("bi-fire", "Estamos preparando tu pedido."),
+        "Listo" => ("bi-bag-check", "Tu pedido está listo. Un repartidor lo recogerá en breve."),
+        "En camino" => ("bi-bicycle", "Tu pedido va en camino."),
+        "Entregado" => ("bi-check-circle", "Tu pedido fue entregado."),
+        "Pagado" => ("bi-check2-all", "Pedido completado. ¡Gracias por tu compra!"),
+        _ => ("bi-x-circle", "Este pedido fue cancelado.")
+    };
+    var mostrarRepartidor = p.IdRepartidorNavigation != null
+        && (p.EstadoPedido == "En camino" || p.EstadoPedido == "Entregado" || p.EstadoPedido == "Pagado");
 
     <div class="card mb-4 sa-card-hover">
         <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2 py-3 px-4">
@@ -56,6 +70,16 @@
             <span class="badge @color px-3 py-2">@p.EstadoPedido</span>
         </div>
         <div class="card-body p-4">
+            <div class="alert alert-secondary d-flex align-items-center gap-2 py-2 small">
+                <i class="bi @icono text-gold"></i>@aviso
+            </div>
+            @if (mostrarRepartidor)
+            {
+                <p class="small mb-2">
+                    <i class="bi bi-bicycle text-gold me-1"></i><strong>Repartidor:</strong>
+                    @p.IdRepartidorNavigation!.Nombres @p.IdRepartidorNavigation.Apellidos
+                </p>
+            }
             <p class="mb-3 small text-muted">
                 <i class="bi bi-geo-alt text-gold me-1"></i><strong>Entrega:</strong> @(p.DireccionEntrega ?? "-")
                 <span class="mx-2">·</span>
@@ -85,7 +109,13 @@
                 </table>
             </div>
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 pt-2">
-                <div>
+                <div class="d-flex flex-wrap gap-2">
+                    @if (p.EstadoPedido != "Cancelado")
+                    {
+                        <a asp-action="Seguimiento" asp-route-id="@p.IdPedido" class="btn btn-sm btn-outline-gold">
+                            <i class="bi bi-geo-alt me-1"></i>Seguir pedido
+                        </a>
+                    }
                     @if (p.EstadoPedido == "Pendiente")
                     {
                         <form asp-action="Cancelar" asp-route-id="@p.IdPedido" method="post"

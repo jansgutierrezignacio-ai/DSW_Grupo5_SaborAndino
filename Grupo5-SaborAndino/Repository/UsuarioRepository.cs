@@ -57,6 +57,43 @@ namespace Grupo5_SaborAndino.Repository
             _context.Usuarios.Remove(usuario);
             await _context.SaveChangesAsync();
         }
+        public Task<bool> TienePedidosEnCursoAsync(int idUsuario) =>
+    _context.Pedidos.AnyAsync(p =>
+        (p.IdUsuario == idUsuario || p.IdRepartidor == idUsuario)
+        && p.EstadoPedido != "Cancelado"
+        && p.EstadoPedido != "Pagado");
+
+        public async Task EliminarConPedidosAsync(Usuario usuario)
+        {
+            using var tx = await _context.Database.BeginTransactionAsync();
+            try
+            {
+                // Sus pedidos (ya finalizados): se borran junto con su detalle
+                var propios = await _context.Pedidos
+                    .Include(p => p.DetallePedidos)
+                    .Where(p => p.IdUsuario == usuario.IdUsuario)
+                    .ToListAsync();
+                foreach (var p in propios)
+                    _context.DetallePedidos.RemoveRange(p.DetallePedidos);
+                _context.Pedidos.RemoveRange(propios);
+
+                // Pedidos que llevó como repartidor: se conservan, sin repartidor
+                var llevados = await _context.Pedidos
+                    .Where(p => p.IdRepartidor == usuario.IdUsuario && p.IdUsuario != usuario.IdUsuario)
+                    .ToListAsync();
+                foreach (var p in llevados)
+                    p.IdRepartidor = null;
+
+                _context.Usuarios.Remove(usuario);
+                await _context.SaveChangesAsync();
+                await tx.CommitAsync();
+            }
+            catch
+            {
+                _context.ChangeTracker.Clear();
+                throw;
+            }
+        }
 
         public async Task<List<Rol>> ListarRolesActivosAsync()
         {

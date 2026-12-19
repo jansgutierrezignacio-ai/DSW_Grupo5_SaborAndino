@@ -1,0 +1,132 @@
+﻿@model Grupo5_SaborAndino.Dtos.PanelResumen
+@{
+    ViewData["Title"] = "Panel";
+    var estados = new[] { "Pendiente", "En Preparación", "Listo", "En camino", "Entregado", "Pagado", "Cancelado" };
+    var totalPedidos = Math.Max(1, Model.PedidosPorEstado.Values.Sum());
+    var maxPlato = Math.Max(1, Model.PlatosTop.Select(p => p.Cantidad).DefaultIfEmpty(1).Max());
+}
+
+<div class="sa-page-header">
+    <div>
+        <span class="sa-eyebrow"><i class="bi bi-speedometer2"></i>Administración</span>
+        <h1 class="h2 mt-1 mb-0">Panel general</h1>
+    </div>
+    <span class="text-muted small">@DateTime.Now.ToString("dddd dd 'de' MMMM, HH:mm")</span>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="card h-100">
+            <div class="card-body p-4">
+                <div class="small text-muted text-uppercase"><i class="bi bi-receipt text-gold me-1"></i>Pedidos de hoy</div>
+                <div class="fs-1 fw-bold">@Model.PedidosHoy</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card h-100">
+            <div class="card-body p-4">
+                <div class="small text-muted text-uppercase"><i class="bi bi-cash-coin text-gold me-1"></i>Ventas cobradas hoy</div>
+                <div class="fs-1 fw-bold sa-price">S/ @Model.VentasHoy.ToString("0.00")</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card h-100">
+            <div class="card-body p-4">
+                <div class="small text-muted text-uppercase"><i class="bi bi-hourglass-split text-gold me-1"></i>Pedidos en curso</div>
+                <div class="fs-1 fw-bold">@Model.PedidosEnCurso</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card h-100">
+            <div class="card-body p-4">
+                <div class="small text-muted text-uppercase"><i class="bi bi-people text-gold me-1"></i>Clientes registrados</div>
+                <div class="fs-1 fw-bold">@Model.ClientesRegistrados</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header py-3 px-4"><i class="bi bi-bar-chart me-2 text-gold"></i><strong>Pedidos por estado</strong></div>
+            <div class="card-body p-4">
+                @foreach (var e in estados)
+                {
+                    var n = Model.PedidosPorEstado.GetValueOrDefault(e);
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between small mb-1">
+                            <span>@e</span><span class="fw-semibold">@n</span>
+                        </div>
+                        <div class="progress" style="height: 7px;">
+                            <div class="progress-bar bg-gold" style="width: @(n * 100 / totalPedidos)%"></div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header py-3 px-4"><i class="bi bi-trophy me-2 text-gold"></i><strong>Platos más vendidos</strong></div>
+            <div class="card-body p-4">
+                @if (Model.PlatosTop.Count == 0)
+                {
+                    <p class="text-muted mb-0">Aún no hay ventas registradas.</p>
+                }
+                @foreach (var p in Model.PlatosTop)
+                {
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between small mb-1">
+                            <span>@p.Plato</span><span class="fw-semibold">@p.Cantidad uds.</span>
+                        </div>
+                        <div class="progress" style="height: 7px;">
+                            <div class="progress-bar bg-gold" style="width: @(p.Cantidad * 100 / maxPlato)%"></div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header py-3 px-4 d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-clock-history me-2 text-gold"></i><strong>Últimos pedidos</strong></span>
+        <a asp-controller="DetallePedidos" asp-action="Index" class="btn btn-sm btn-outline-gold">Ver todos</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr><th>#</th><th>Fecha</th><th>Cliente</th><th>Estado</th><th class="text-end">Total</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model.UltimosPedidos)
+                {
+                    var color = p.EstadoPedido switch
+                    {
+                        "Pendiente" => "sa-badge-warning",
+                        "En Preparación" or "Listo" => "sa-badge-info",
+                        "En camino" or "Entregado" => "sa-badge-gold",
+                        "Pagado" => "sa-badge-success",
+                        _ => "sa-badge-muted"
+                    };
+                    <tr>
+                        <td class="fw-semibold text-gold">#@p.IdPedido</td>
+                        <td class="text-muted text-nowrap">@p.FechaPedido.ToString("dd/MM HH:mm")</td>
+                        <td>@p.IdUsuarioNavigation.Nombres @p.IdUsuarioNavigation.Apellidos</td>
+                        <td><span class="badge @color">@p.EstadoPedido</span></td>
+                        <td class="text-end sa-price text-nowrap">S/ @p.Total.ToString("0.00")</td>
+                        <td class="text-end">
+                            <a asp-controller="DetallePedidos" asp-action="Detalle" asp-route-id="@p.IdPedido" class="btn btn-sm btn-outline-gold">Ver</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

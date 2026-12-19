@@ -88,14 +88,17 @@
                             <span class="small text-muted">Precio</span>
                             <span class="fs-5 sa-price">S/ @p.Precio.ToString("0.00")</span>
                         </div>
-                        <form asp-controller="Carrito" asp-action="Agregar" method="post" class="d-flex gap-2">
-                            <input type="hidden" name="idPlato" value="@p.IdPlato" />
-                            <input type="number" name="cantidad" value="1" min="1" max="@p.Stock"
-                                   class="form-control text-center" style="max-width: 82px;" aria-label="Cantidad" />
-                            <button type="submit" class="btn btn-primary flex-fill">
-                                <i class="bi bi-bag-plus me-1"></i>Agregar
-                            </button>
-                        </form>
+                        @if (!User.Identity!.IsAuthenticated || User.IsInRole("Cliente"))
+                        {
+                            <form asp-controller="Carrito" asp-action="Agregar" method="post" class="d-flex gap-2">
+                                <input type="hidden" name="idPlato" value="@p.IdPlato" />
+                                <input type="number" name="cantidad" value="1" min="1" max="@p.Stock"
+                                       class="form-control text-center" style="max-width: 82px;" aria-label="Cantidad" />
+                                <button type="submit" class="btn btn-primary flex-fill">
+                                    <i class="bi bi-bag-plus me-1"></i>Agregar
+                                </button>
+                            </form>
+                        }
                     </div>
                 </div>
             </div>

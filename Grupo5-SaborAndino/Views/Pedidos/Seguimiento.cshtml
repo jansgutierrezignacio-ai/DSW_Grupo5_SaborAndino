@@ -1,0 +1,104 @@
+﻿@model Pedido
+@{
+    ViewData["Title"] = "Seguimiento del pedido #" + Model.IdPedido;
+    var pasos = new[]
+    {
+        (Estado: "Pendiente",      Titulo: "Pedido recibido",       Icono: "bi-receipt"),
+        (Estado: "En Preparación", Titulo: "Preparando tu pedido",  Icono: "bi-fire"),
+        (Estado: "Listo",          Titulo: "Tu pedido está listo",  Icono: "bi-bag-check"),
+        (Estado: "En camino",      Titulo: "En camino a tu casa",   Icono: "bi-bicycle"),
+        (Estado: "Entregado",      Titulo: "Entregado",             Icono: "bi-house-check"),
+        (Estado: "Pagado",         Titulo: "Pagado, ¡gracias!",     Icono: "bi-check2-all")
+    };
+    var pos = Array.FindIndex(pasos, p => p.Estado == Model.EstadoPedido);
+    var cancelado = Model.EstadoPedido == "Cancelado";
+    var finalizado = cancelado || Model.EstadoPedido == "Pagado";
+}
+
+<div class="sa-page-header">
+    <div>
+        <span class="sa-eyebrow"><i class="bi bi-geo-alt"></i>Seguimiento</span>
+        <h1 class="h2 mt-1 mb-0">Pedido #@Model.IdPedido</h1>
+    </div>
+    <a asp-action="Index" class="btn btn-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Mis pedidos
+    </a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-body p-4">
+                @if (cancelado)
+                {
+                    <span class="badge sa-badge-danger fs-6 px-3 py-2">
+                        <i class="bi bi-x-circle me-1"></i>Este pedido fue cancelado
+                    </span>
+                }
+                else
+                {
+                    @for (var i = 0; i < pasos.Length; i++)
+                    {
+                        var hecho = i < pos;
+                        var actual = i == pos;
+                        <div class="d-flex gap-3 align-items-center @(i < pasos.Length - 1 ? "mb-4" : "")">
+                            <span class="badge rounded-circle d-flex align-items-center justify-content-center @(hecho || actual ? "sa-badge-gold" : "sa-badge-muted")"
+                                  style="width: 42px; height: 42px; font-size: 1.1rem;">
+                                <i class="bi @(hecho ? "bi-check-lg" : pasos[i].Icono)"></i>
+                            </span>
+                            <div>
+                                <div class="@(actual ? "fw-bold text-gold" : (hecho ? "" : "text-muted"))">@pasos[i].Titulo</div>
+                                @if (actual)
+                                {
+                                    <div class="small text-muted">Estado actual</div>
+                                }
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card mb-4">
+            <div class="card-body p-4">
+                <p class="mb-2 small"><i class="bi bi-geo-alt-fill text-gold me-1"></i><strong>Entrega:</strong> @(Model.DireccionEntrega ?? "-")</p>
+                <p class="mb-2 small"><i class="bi bi-telephone-fill text-gold me-1"></i><strong>Teléfono:</strong> @(Model.TelefonoContacto ?? "-")</p>
+                @if (Model.IdRepartidorNavigation != null && !cancelado)
+                {
+                    <p class="mb-0 small">
+                        <i class="bi bi-bicycle text-gold me-1"></i><strong>Tu repartidor:</strong>
+                        @Model.IdRepartidorNavigation.Nombres @Model.IdRepartidorNavigation.Apellidos
+                    </p>
+                }
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body p-4">
+                <ul class="list-unstyled mb-3">
+                    @foreach (var d in Model.DetallePedidos)
+                    {
+                        <li class="d-flex justify-content-between py-1 border-bottom">
+                            <span>@d.Cantidad x @d.IdPlatoNavigation.NombrePlato</span>
+                            <span class="text-muted">S/ @((d.Cantidad * d.PrecioUnitario).ToString("0.00"))</span>
+                        </li>
+                    }
+                </ul>
+                <div class="d-flex justify-content-between fs-5 fw-bold">
+                    <span>Total</span>
+                    <span class="sa-price">S/ @Model.Total.ToString("0.00")</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (!finalizado)
+{
+    <p class="small text-muted mt-3">
+        <i class="bi bi-arrow-repeat me-1"></i>Esta página se actualiza sola cada 15 segundos.
+    </p>
+    <script>setTimeout(() => location.reload(), 15000);</script>
+}

@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Grupo5_SaborAndino.Controllers
 {
-    [Authorize]
+    [Authorize(Roles = "Cliente")]
     public class PedidosController : Controller
     {
         private readonly IPedidoService _service;
@@ -26,6 +26,12 @@ namespace Grupo5_SaborAndino.Controllers
             TempData["Mensaje"] = mensaje;
             TempData["TipoMensaje"] = exito ? "success" : "warning";
             return RedirectToAction(nameof(Index));
+        }
+        public async Task<IActionResult> Seguimiento(int id)
+        {
+            var idUsuario = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var pedido = await _service.ObtenerSeguimientoAsync(id, idUsuario);
+            return pedido == null ? NotFound() : View(pedido);
         }
     }
 }

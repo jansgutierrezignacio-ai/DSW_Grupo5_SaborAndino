@@ -1,10 +1,11 @@
-﻿using Grupo5_SaborAndino.Services;
+﻿using System.Security.Claims;
+using Grupo5_SaborAndino.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Grupo5_SaborAndino.Controllers
 {
-    [Authorize(Roles = "Administrador")]
+    [Authorize(Roles = "Administrador,Restaurante,Repartidor")]
     public class DetallePedidosController : Controller
     {
         private readonly IPedidoService _service;
@@ -28,16 +29,20 @@ namespace Grupo5_SaborAndino.Controllers
         [HttpPost, ValidateAntiForgeryToken]
         public async Task<IActionResult> Avanzar(int id)
         {
-            var (exito, mensaje) = await _service.AvanzarEstadoAsync(id);
+            var rol = User.FindFirstValue(ClaimTypes.Role)!;
+            int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var idUsuario);
+            var (exito, mensaje) = await _service.AvanzarEstadoAsync(id, rol, idUsuario);
             TempData["Mensaje"] = mensaje;
             TempData["TipoMensaje"] = exito ? "success" : "warning";
             return RedirectToAction(nameof(Detalle), new { id });
         }
 
+        [Authorize(Roles = "Administrador,Restaurante")]
         [HttpPost, ValidateAntiForgeryToken]
         public async Task<IActionResult> Cancelar(int id)
         {
-            var (exito, mensaje) = await _service.CancelarAdminAsync(id);
+            var rol = User.FindFirstValue(ClaimTypes.Role);
+            var (exito, mensaje) = await _service.CancelarAdminAsync(id, rol);
             TempData["Mensaje"] = mensaje;
             TempData["TipoMensaje"] = exito ? "success" : "warning";
             return RedirectToAction(nameof(Detalle), new { id });

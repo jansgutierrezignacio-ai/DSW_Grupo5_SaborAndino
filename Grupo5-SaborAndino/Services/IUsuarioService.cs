@@ -11,5 +11,8 @@ namespace Grupo5_SaborAndino.Services
         Task<(bool Exito, string? Error, string? Campo)> ActualizarAsync(Usuario usuario);
         Task<(bool Exito, string Mensaje, string Tipo)> EliminarAsync(int id);
         Task<List<Rol>> ListarRolesActivosAsync();
+        Task<List<Usuario>> FiltrarPersonalAsync(string? buscar, int? idRol);
+        Task<List<Usuario>> FiltrarClientesAsync(string? buscar, string? estado);
+        Task<List<Rol>> ListarRolesPersonalAsync();
     }
 }

@@ -3,6 +3,7 @@ using System.Text.Json;
 using Grupo5_SaborAndino.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
 
 namespace Grupo5_SaborAndino.Controllers
 {
@@ -64,7 +65,7 @@ namespace Grupo5_SaborAndino.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        [Authorize]
+        [Authorize(Roles = "Cliente")]
         public async Task<IActionResult> Confirmar()
         {
             var items = await _carrito.ObtenerItemsAsync(Leer());
@@ -75,7 +76,7 @@ namespace Grupo5_SaborAndino.Controllers
             return View(items);
         }
 
-        [Authorize, HttpPost, ValidateAntiForgeryToken]
+        [Authorize(Roles = "Cliente"), HttpPost, ValidateAntiForgeryToken]
         public async Task<IActionResult> Confirmar(string? direccion, string? telefono)
         {
             var items = await _carrito.ObtenerItemsAsync(Leer());
@@ -96,11 +97,20 @@ namespace Grupo5_SaborAndino.Controllers
             return RedirectToAction(nameof(Realizado), new { id = resultado.IdPedido });
         }
 
-        [Authorize]
+        [Authorize(Roles = "Cliente")]
         public async Task<IActionResult> Realizado(int id)
         {
             var pedido = await _pedidos.ObtenerDeUsuarioAsync(id, IdUsuarioActual());
             return pedido == null ? NotFound() : View(pedido);
+        }
+
+        // El personal (Restaurante, Repartidor, Administrador) no compra: solo clientes 
+        public override void OnActionExecuting(ActionExecutingContext context)
+        {
+            if (User.Identity?.IsAuthenticated == true && !User.IsInRole("Cliente"))
+                context.Result = RedirectToAction("Index", "Carta");
+
+            base.OnActionExecuting(context);
         }
     }
 }

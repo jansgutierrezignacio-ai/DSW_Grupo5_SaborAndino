@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Grupo5_SaborAndino.Controllers
 {
-    [Authorize(Roles = "Administrador")]
+    [Authorize(Roles = "Administrador,Restaurante")]
     public class CategoriasController : Controller
     {
         private readonly SaborAndinoContext _context;

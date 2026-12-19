@@ -1,0 +1,85 @@
+﻿@model List<Pedido>
+@{
+    ViewData["Title"] = "Cocina";
+    var pendientes = Model.Count(p => p.EstadoPedido == "Pendiente");
+    var enPrep = Model.Count(p => p.EstadoPedido == "En Preparación");
+}
+
+<div class="sa-page-header">
+    <div>
+        <span class="sa-eyebrow"><i class="bi bi-fire"></i>Restaurante · Cocina</span>
+        <h1 class="h2 mt-1 mb-0">Pedidos en cocina</h1>
+    </div>
+    <div class="d-flex gap-2">
+        <span class="badge sa-badge-warning fs-6">Pendientes: @pendientes</span>
+        <span class="badge sa-badge-info fs-6">En preparación: @enPrep</span>
+    </div>
+</div>
+
+@if (TempData["Mensaje"] != null)
+{
+    <div class="alert alert-@(TempData["TipoMensaje"] ?? "info")">@TempData["Mensaje"]</div>
+}
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info d-flex align-items-center gap-2">
+        <i class="bi bi-check-circle-fill"></i>
+        <span>No hay pedidos por preparar. ¡Todo al día!</span>
+    </div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var p in Model)
+        {
+            var nuevo = p.EstadoPedido == "Pendiente";
+            <div class="col-md-6 col-xl-4">
+                <div class="card h-100">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span class="fw-semibold text-gold">Pedido #@p.IdPedido</span>
+                        <span class="badge @(nuevo ? "sa-badge-warning" : "sa-badge-info")">@p.EstadoPedido</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="text-muted small mb-2">
+                            <i class="bi bi-clock me-1"></i>@p.FechaPedido.ToString("HH:mm") · @p.IdUsuarioNavigation.Nombres
+                        </div>
+                        <ul class="list-unstyled mb-0">
+                            @foreach (var d in p.DetallePedidos)
+                            {
+                                <li class="d-flex justify-content-between py-1 border-bottom">
+                                    <span>@d.IdPlatoNavigation.NombrePlato</span>
+                                    <span class="fw-bold">x @d.Cantidad</span>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                    <div class="card-footer d-flex gap-2">
+                        @if (nuevo)
+                        {
+                            <form asp-action="Preparar" asp-route-id="@p.IdPedido" method="post" class="flex-fill">
+                                <button class="btn btn-primary w-100">
+                                    <i class="bi bi-fire me-1"></i>Empezar a preparar
+                                </button>
+                            </form>
+                            <form asp-action="Rechazar" asp-route-id="@p.IdPedido" method="post"
+                                  onsubmit="return confirm('¿Rechazar el pedido #@p.IdPedido? Se devolverá el stock.');">
+                                <button class="btn btn-outline-danger"><i class="bi bi-x-lg"></i></button>
+                            </form>
+                        }
+                        else
+                        {
+                            <form asp-action="MarcarListo" asp-route-id="@p.IdPedido" method="post" class="flex-fill">
+                                <button class="btn btn-success w-100">
+                                    <i class="bi bi-check2-circle me-1"></i>Marcar listo
+                                </button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<script>setTimeout(() => location.reload(), 30000);</script>

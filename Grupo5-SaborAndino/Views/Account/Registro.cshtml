@@ -36,15 +36,16 @@
 
                     <div class="mb-3">
                         <label asp-for="Telefono" class="form-label">Teléfono</label>
-                        <input asp-for="Telefono" type="tel" class="form-control" maxlength="15"
-                               autocomplete="off" inputmode="numeric" placeholder="Ej. 987654321" />
+                        <input asp-for="Telefono" type="tel" class="form-control" maxlength="9"
+                               autocomplete="off" inputmode="numeric" placeholder="Ej. 987654321"
+                               id="telefono"="this.value = this.value.replace(/\D/g, '')" />
                         <span asp-validation-for="Telefono" class="text-danger small"></span>
                     </div>
 
                     <div class="mb-3">
                         <label asp-for="Correo" class="form-label">Correo electrónico</label>
                         <input asp-for="Correo" type="email" class="form-control"
-                               autocomplete="off" placeholder="tu@correo.com" />
+                               autocomplete="off" placeholder="tucorreo@gmail.com" />
                         <span asp-validation-for="Correo" class="text-danger small"></span>
                     </div>
 

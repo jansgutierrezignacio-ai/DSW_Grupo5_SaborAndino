@@ -1,11 +1,18 @@
 ﻿@model Pedido
+@using System.Security.Claims
 @{
     ViewData["Title"] = "Pedido #" + Model.IdPedido;
-    var flujo = new[] { "Pendiente", "En Preparación", "Entregado", "Pagado" };
+    var flujo = new[] { "Pendiente", "En Preparación", "Listo", "En camino", "Entregado", "Pagado" };
     var pos = Array.IndexOf(flujo, Model.EstadoPedido);
     var siguiente = pos >= 0 && pos < flujo.Length - 1 ? flujo[pos + 1] : null;
     var cancelado = Model.EstadoPedido == "Cancelado";
     var cancelable = Model.EstadoPedido == "Pendiente" || Model.EstadoPedido == "En Preparación";
+    var rol = User.FindFirstValue(System.Security.Claims.ClaimTypes.Role);
+    var puedeAvanzar = rol == "Administrador"
+        || (rol == "Restaurante" && (Model.EstadoPedido == "Pendiente" || Model.EstadoPedido == "En Preparación"))
+        || (rol == "Repartidor" && (Model.EstadoPedido == "Listo" || Model.EstadoPedido == "En camino" || Model.EstadoPedido == "Entregado"));
+    var puedeCancelar = (rol == "Administrador" && cancelable)
+        || (rol == "Restaurante" && Model.EstadoPedido == "Pendiente");
 }
 
 <div class="sa-page-header">
@@ -73,6 +80,13 @@
             </div>
             <div class="card-body p-4">
                 <p class="mb-2 fw-medium">@(Model.DireccionEntrega ?? "-")</p>
+                @if (Model.IdRepartidorNavigation != null)
+                {
+                    <p class="mb-2 small">
+                        <i class="bi bi-bicycle me-1 text-gold"></i>Repartidor:
+                        <strong>@Model.IdRepartidorNavigation.Nombres @Model.IdRepartidorNavigation.Apellidos</strong>
+                    </p>
+                }
                 <p class="mb-0 text-muted small">
                     <i class="bi bi-calendar3 me-1 text-gold"></i>Pedido realizado el @Model.FechaPedido.ToString("dd/MM/yyyy HH:mm")
                 </p>
@@ -122,7 +136,7 @@
 </div>
 
 <div class="d-flex flex-wrap gap-2">
-    @if (siguiente != null)
+    @if (siguiente != null && puedeAvanzar)
     {
         <form asp-action="Avanzar" asp-route-id="@Model.IdPedido" method="post">
             <button type="submit" class="btn btn-primary px-4">
@@ -130,7 +144,7 @@
             </button>
         </form>
     }
-    @if (cancelable)
+    @if (puedeCancelar)
     {
         <form asp-action="Cancelar" asp-route-id="@Model.IdPedido" method="post"
               onsubmit="return confirm('¿Cancelar el pedido #@Model.IdPedido? Se devolverá el stock.');">

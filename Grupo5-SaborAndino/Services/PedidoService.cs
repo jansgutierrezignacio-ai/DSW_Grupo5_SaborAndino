@@ -14,14 +14,12 @@ namespace Grupo5_SaborAndino.Services
             _platos = platos;
         }
 
-
         public Task<List<Pedido>> ListarAsync(int idUsuario) =>
             _pedidos.ListarAsync(idUsuario);
 
         public Task<Pedido?> ObtenerDeUsuarioAsync(int idPedido, int idUsuario) =>
             _pedidos.ObtenerDeUsuarioAsync(idPedido, idUsuario);
 
-        
         public async Task<ResultadoPedido> CrearPedidoAsync(int idUsuario, string? direccion,
             string? telefono, Dictionary<int, int> carrito)
         {
@@ -48,7 +46,6 @@ namespace Grupo5_SaborAndino.Services
                 if (cantidad < 1 || plato.Stock < cantidad)
                     return new ResultadoPedido(null, $"No hay suficiente stock de {plato.NombrePlato}.");
 
-                
                 pedido.DetallePedidos.Add(new DetallePedido
                 {
                     IdPlato = plato.IdPlato,
@@ -63,16 +60,16 @@ namespace Grupo5_SaborAndino.Services
             {
                 await _pedidos.GuardarConStockAsync(pedido);
             }
-            catch (InvalidOperationException ex)  
+            catch (InvalidOperationException ex)
             {
                 return new ResultadoPedido(null, ex.Message);
             }
 
             return new ResultadoPedido(pedido.IdPedido, null);
         }
+
         public async Task<(bool Exito, string Mensaje)> CancelarAsync(int idPedido, int idUsuario)
         {
-           
             var pedido = await _pedidos.ObtenerConDetalleAsync(idPedido, idUsuario);
             if (pedido == null)
                 return (false, "Pedido no encontrado.");
@@ -83,16 +80,23 @@ namespace Grupo5_SaborAndino.Services
             await _pedidos.CancelarConStockAsync(pedido);
             return (true, $"Pedido #{idPedido} cancelado.");
         }
+
         // Orden en que se atiende un pedido
-        private static readonly string[] Flujo = { "Pendiente", "En Preparación", "Entregado", "Pagado" };
+        private static readonly string[] Flujo =
+            { "Pendiente", "En Preparación", "Listo", "En camino", "Entregado", "Pagado" };
 
         public Task<List<Pedido>> ListarTodosAsync(string? estado) =>
             _pedidos.ListarTodosAsync(estado);
 
+        public Task<List<Pedido>> ListarParaCocinaAsync() =>
+            _pedidos.ListarParaCocinaAsync();
+
+        public Task<List<Pedido>> ListarParaRepartidorAsync(int idRepartidor) =>
+            _pedidos.ListarParaRepartidorAsync(idRepartidor);
+
         public Task<Pedido?> ObtenerCompletoAsync(int idPedido) =>
             _pedidos.ObtenerCompletoAsync(idPedido);
 
-        
         public async Task<(bool Exito, string Mensaje)> AvanzarEstadoAsync(int idPedido)
         {
             var pedido = await _pedidos.ObtenerCompletoAsync(idPedido);
@@ -108,12 +112,46 @@ namespace Grupo5_SaborAndino.Services
             return (true, $"Pedido #{idPedido} pasó a {siguiente}.");
         }
 
-      
-        public async Task<(bool Exito, string Mensaje)> CancelarAdminAsync(int idPedido)
+        // Desde qué estados puede avanzar cada rol
+        private static readonly Dictionary<string, string[]> AvanceDeRol = new()
+        {
+            ["Administrador"] = new[] { "Pendiente", "En Preparación", "Listo", "En camino", "Entregado" },
+            ["Restaurante"] = new[] { "Pendiente", "En Preparación" },
+            ["Repartidor"] = new[] { "Listo", "En camino", "Entregado" }
+        };
+
+        public async Task<(bool Exito, string Mensaje)> AvanzarEstadoAsync(int idPedido, string rol, int? idUsuario = null)
         {
             var pedido = await _pedidos.ObtenerCompletoAsync(idPedido);
             if (pedido == null)
                 return (false, "Pedido no encontrado.");
+
+            if (!AvanceDeRol.TryGetValue(rol, out var permitidos) || !permitidos.Contains(pedido.EstadoPedido))
+                return (false, $"Tu rol no puede avanzar un pedido en estado {pedido.EstadoPedido}.");
+
+            if (rol == "Repartidor")
+            {
+                if (idUsuario == null)
+                    return (false, "No se pudo identificar al repartidor.");
+
+                if (pedido.EstadoPedido == "Listo")
+                    pedido.IdRepartidor = idUsuario;               // el repartidor toma el pedido
+                else if (pedido.IdRepartidor != idUsuario)
+                    return (false, "Este pedido lo lleva otro repartidor.");
+            }
+
+            return await AvanzarEstadoAsync(idPedido);
+        }
+
+        // Cancelar: el Restaurante solo puede mientras esté Pendiente; el Administrador también en preparación.
+        public async Task<(bool Exito, string Mensaje)> CancelarAdminAsync(int idPedido, string? rol = null)
+        {
+            var pedido = await _pedidos.ObtenerCompletoAsync(idPedido);
+            if (pedido == null)
+                return (false, "Pedido no encontrado.");
+
+            if (rol == "Restaurante" && pedido.EstadoPedido != "Pendiente")
+                return (false, "Una vez en preparación el pedido ya no se puede cancelar.");
 
             if (pedido.EstadoPedido != "Pendiente" && pedido.EstadoPedido != "En Preparación")
                 return (false, $"No se puede cancelar un pedido {pedido.EstadoPedido}.");
@@ -128,7 +166,7 @@ namespace Grupo5_SaborAndino.Services
                 return (false, "El estado es obligatorio.");
 
             var estadoLimpio = nuevoEstado.Trim();
-            var estadosValidos = new[] { "Pendiente", "En Preparación", "Entregado", "Pagado", "Cancelado" };
+            var estadosValidos = new[] { "Pendiente", "En Preparación", "Listo", "En camino", "Entregado", "Pagado", "Cancelado" };
             var estadoCanonico = estadosValidos.FirstOrDefault(e => e.Equals(estadoLimpio, StringComparison.OrdinalIgnoreCase));
             if (estadoCanonico == null)
                 return (false, $"Estado inválido. Valores permitidos: {string.Join(", ", estadosValidos)}.");
@@ -182,6 +220,16 @@ namespace Grupo5_SaborAndino.Services
             await _pedidos.EliminarAsync(pedido, restaurarStock);
             return (true, $"Pedido #{idPedido} eliminado.");
         }
+        public Task<Pedido?> ObtenerSeguimientoAsync(int idPedido, int idUsuario) =>
+    _pedidos.ObtenerSeguimientoAsync(idPedido, idUsuario);
+
+        public async Task<(List<Pedido> Pedidos, int EntregasHoy, decimal CobradoHoy)> HistorialRepartidorAsync(int idRepartidor)
+        {
+            var lista = await _pedidos.ListarHistorialRepartidorAsync(idRepartidor);
+            var hoy = lista.Where(p => p.FechaPedido.Date == DateTime.Today).ToList();
+            return (lista, hoy.Count, hoy.Sum(p => p.Total));
+        }
+
         public async Task<(List<Pedido> Pedidos, Dictionary<string, int> Conteo)> BuscarAsync(string? estado, string? buscar)
         {
             var todos = await _pedidos.ListarTodosAsync(null);

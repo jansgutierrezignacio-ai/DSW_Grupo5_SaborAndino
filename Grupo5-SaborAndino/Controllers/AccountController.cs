@@ -28,7 +28,6 @@ namespace Grupo5_SaborAndino.Controllers
                 return View();
             }
 
-           
             var claims = new List<Claim>
             {
                 new(ClaimTypes.NameIdentifier, usuario.IdUsuario.ToString()),
@@ -38,7 +37,15 @@ namespace Grupo5_SaborAndino.Controllers
             var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
             await HttpContext.SignInAsync(new ClaimsPrincipal(identity));
 
-            return Url.IsLocalUrl(returnUrl) ? LocalRedirect(returnUrl!) : RedirectToAction("Index", "Home");
+            if (Url.IsLocalUrl(returnUrl)) return LocalRedirect(returnUrl!);
+
+            return usuario.IdRolNavigation.NombreRol switch
+            {
+                "Restaurante" => RedirectToAction("Index", "Cocina"),
+                "Administrador" => RedirectToAction("Index", "Panel"),
+                "Repartidor" => RedirectToAction("Index", "Entregas"),
+                _ => RedirectToAction("Index", "Home")
+            };
         }
 
         [HttpPost, ValidateAntiForgeryToken]
@@ -61,10 +68,10 @@ namespace Grupo5_SaborAndino.Controllers
                 ModelState.AddModelError("Correo", "Ese correo ya está registrado.");
                 return View(datos);
             }
-            var rol = await _context.Rols.FirstOrDefaultAsync(r => r.NombreRol == "Usuario");
+            var rol = await _context.Rols.FirstOrDefaultAsync(r => r.NombreRol == "Cliente");
             if (rol == null)
             {
-                ModelState.AddModelError(string.Empty, "No existe el rol Usuario.");
+                ModelState.AddModelError(string.Empty, "No existe el rol Cliente.");
                 return View(datos);
             }
 
@@ -80,7 +87,6 @@ namespace Grupo5_SaborAndino.Controllers
                 FechaRegistro = DateTime.Now
             });
             await _context.SaveChangesAsync();
-
 
             TempData["Mensaje"] = "Cuenta creada. Ahora inicia sesión.";
             return RedirectToAction(nameof(Login));

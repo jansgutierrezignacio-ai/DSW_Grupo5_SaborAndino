@@ -21,9 +21,13 @@ public partial class Pedido
 
     public string? TelefonoContacto { get; set; }
 
+    public int? IdRepartidor { get; set; }
+
     public virtual ICollection<DetallePedido> DetallePedidos { get; set; } = new List<DetallePedido>();
 
     public virtual Cliente? IdClienteNavigation { get; set; }
+
+    public virtual Usuario? IdRepartidorNavigation { get; set; }
 
     public virtual Usuario IdUsuarioNavigation { get; set; } = null!;
 }

@@ -1,0 +1,109 @@
+﻿@model List<Pedido>
+@{
+    ViewData["Title"] = "Mis entregas";
+    var disponibles = Model.Where(p => p.EstadoPedido == "Listo").ToList();
+    var enCamino = Model.Where(p => p.EstadoPedido == "En camino").ToList();
+    var porCobrar = Model.Where(p => p.EstadoPedido == "Entregado").ToList();
+}
+
+<div class="sa-page-header">
+    <div>
+        <span class="sa-eyebrow"><i class="bi bi-bicycle"></i>Repartidor</span>
+        <h1 class="h2 mt-1 mb-0">Mis entregas</h1>
+    </div>
+    <div class="d-flex gap-2">
+        <span class="badge sa-badge-info fs-6">Por recoger: @disponibles.Count</span>
+        <span class="badge sa-badge-gold fs-6">En camino: @enCamino.Count</span>
+        <a asp-action="Historial" class="btn btn-outline-gold btn-sm">
+            <i class="bi bi-clock-history me-1"></i>Historial
+        </a>
+    </div>
+</div>
+
+@if (TempData["Mensaje"] != null)
+{
+    <div class="alert alert-@(TempData["TipoMensaje"] ?? "info")">@TempData["Mensaje"]</div>
+}
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info d-flex align-items-center gap-2">
+        <i class="bi bi-check-circle-fill"></i>
+        <span>No tienes entregas pendientes por ahora.</span>
+    </div>
+}
+
+@functions {
+    // Una tarjeta de pedido; el botón depende del estado
+    public static string Boton(string estado) => estado switch
+    {
+        "Listo" => "Recoger pedido",
+        "En camino" => "Marcar entregado",
+        "Entregado" => "Confirmar pago",
+        _ => ""
+    };
+    public static string Icono(string estado) => estado switch
+    {
+        "Listo" => "bi-bag-check",
+        "En camino" => "bi-geo-alt",
+        "Entregado" => "bi-cash-coin",
+        _ => "bi-arrow-right"
+    };
+}
+
+@foreach (var grupo in new[]
+{
+    (Titulo: "Listos para recoger", Lista: disponibles),
+    (Titulo: "En camino", Lista: enCamino),
+    (Titulo: "Entregados, por cobrar", Lista: porCobrar)
+})
+{
+    if (grupo.Lista.Count == 0) { continue; }
+
+    <h2 class="h5 mt-4 mb-3">@grupo.Titulo</h2>
+    <div class="row g-3">
+        @foreach (var p in grupo.Lista)
+        {
+            <div class="col-md-6 col-xl-4">
+                <div class="card h-100">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span class="fw-semibold text-gold">Pedido #@p.IdPedido</span>
+                        <span class="badge sa-badge-info">@p.EstadoPedido</span>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-1 fw-semibold">@p.IdUsuarioNavigation.Nombres @p.IdUsuarioNavigation.Apellidos</p>
+                        <p class="mb-1 small"><i class="bi bi-geo-alt-fill text-gold me-1"></i>@(p.DireccionEntrega ?? "-")</p>
+                        <p class="mb-2 small">
+                            <i class="bi bi-telephone-fill text-gold me-1"></i>
+                            @if (!string.IsNullOrEmpty(p.TelefonoContacto))
+                            {
+                                <a href="tel:@p.TelefonoContacto" class="text-decoration-none">@p.TelefonoContacto</a>
+                            }
+                            else
+                            {
+
+                                <span>-</span>
+                            }
+                        </p>
+                        <ul class="list-unstyled small text-muted mb-2">
+                            @foreach (var d in p.DetallePedidos)
+                            {
+                                <li>@d.Cantidad x @d.IdPlatoNavigation.NombrePlato</li>
+                            }
+                        </ul>
+                        <div class="fw-bold">Total a cobrar: <span class="sa-price">S/ @p.Total.ToString("0.00")</span></div>
+                    </div>
+                    <div class="card-footer">
+                        <form asp-action="Avanzar" asp-route-id="@p.IdPedido" method="post">
+                            <button class="btn btn-primary w-100">
+                                <i class="bi @Icono(p.EstadoPedido) me-1"></i>@Boton(p.EstadoPedido)
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<script>setTimeout(() => location.reload(), 30000);</script>
